@@ -15,7 +15,7 @@
       <img alt="Official Website" src="https://img.shields.io/badge/Website-Live%20Interactive%20Demo-ff6b4a?style=for-the-badge&logo=googlechrome&logoColor=white" />
     </a>
     <a href="https://github.com/Waqar-743/RecordFlow/releases/latest">
-      <img alt="Download RecordFlow v1.3.5" src="https://img.shields.io/badge/Download-v1.3.5%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white" />
+      <img alt="Download RecordFlow v1.3.6" src="https://img.shields.io/badge/Download-v1.3.6%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white" />
     </a>
   </p>
 
@@ -56,8 +56,8 @@ Get the latest official release from [GitHub Releases](https://github.com/Waqar-
 
 | Installer | File Name | Size | Best For |
 | :--- | :--- | :---: | :--- |
-| **EXE Setup (Recommended)** | [`RecordFlow_1.3.5_x64-setup.exe`](https://github.com/Waqar-743/RecordFlow/releases/latest) | `2.98 MB` | Standard Windows 10/11 desktop installation |
-| **MSI Package** | [`RecordFlow_1.3.5_x64_en-US.msi`](https://github.com/Waqar-743/RecordFlow/releases/latest) | `3.60 MB` | Silent installs, IT rollouts & Group Policy |
+| **EXE Setup (Recommended)** | [`RecordFlow_1.3.6_x64-setup.exe`](https://github.com/Waqar-743/RecordFlow/releases/latest) | `2.98 MB` | Standard Windows 10/11 desktop installation |
+| **MSI Package** | [`RecordFlow_1.3.6_x64_en-US.msi`](https://github.com/Waqar-743/RecordFlow/releases/latest) | `3.60 MB` | Silent installs, IT rollouts & Group Policy |
 
 > **100% Offline & Private:** Rendered entirely on your computer. Zero bytes uploaded, zero watermarks, zero time limits.
 
@@ -93,7 +93,7 @@ Get the latest official release from [GitHub Releases](https://github.com/Waqar-
 
 ## Why RecordFlow?
 
-| Capability | RecordFlow v1.3.5 | Cloud Recorders (Loom, etc.) | Heavy Suites (OBS / Camtasia) |
+| Capability | RecordFlow v1.3.6 | Cloud Recorders (Loom, etc.) | Heavy Suites (OBS / Camtasia) |
 | :--- | :---: | :---: | :---: |
 | **Price** | **Free & Open Source** | Monthly subscription | Free (OBS) / Paid (Camtasia) |
 | **Installer Size** | **2.98 MB** | 120–250 MB | 150–600 MB+ |
