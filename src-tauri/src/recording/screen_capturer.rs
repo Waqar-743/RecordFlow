@@ -52,7 +52,7 @@ pub enum CaptureTarget {
 
 #[derive(Debug, Clone)]
 pub struct Frame {
-    pub data: Vec<u8>,
+    pub data: Arc<Vec<u8>>,
     pub width: u32,
     pub height: u32,
     pub timestamp: u64,
@@ -215,23 +215,26 @@ fn crop_and_scale_bgra(
 }
 
 struct CaptureFlags {
-    latest: Arc<Mutex<Option<Vec<u8>>>>,
+    latest: Arc<Mutex<Option<Arc<Vec<u8>>>>>,
     src_w: Arc<Mutex<u32>>,
     src_h: Arc<Mutex<u32>>,
     closed: Arc<AtomicBool>,
     target_w: u32,
     target_h: u32,
+    min_frame_interval: Duration,
     capture_region: Option<CaptureRegion>,
     preserve_aspect: bool,
 }
 
 struct CaptureCallback {
-    latest: Arc<Mutex<Option<Vec<u8>>>>,
+    latest: Arc<Mutex<Option<Arc<Vec<u8>>>>>,
     src_w: Arc<Mutex<u32>>,
     src_h: Arc<Mutex<u32>>,
     closed: Arc<AtomicBool>,
     target_w: u32,
     target_h: u32,
+    min_frame_interval: Duration,
+    last_frame_at: Option<Instant>,
     capture_region: Option<CaptureRegion>,
     preserve_aspect: bool,
 }
@@ -249,6 +252,8 @@ impl GraphicsCaptureApiHandler for CaptureCallback {
             closed: f.closed,
             target_w: f.target_w,
             target_h: f.target_h,
+            min_frame_interval: f.min_frame_interval,
+            last_frame_at: None,
             capture_region: f.capture_region,
             preserve_aspect: f.preserve_aspect,
         })
@@ -259,6 +264,15 @@ impl GraphicsCaptureApiHandler for CaptureCallback {
         frame: &mut WcFrame,
         _capture_control: InternalCaptureControl,
     ) -> Result<(), Self::Error> {
+        // Throttle desktop capture on high-refresh-rate monitors (120Hz/144Hz/165Hz) so we don't
+        // burn CPU & RAM scaling intermediate frames faster than the encoder consumes them.
+        if let Some(last) = self.last_frame_at {
+            if last.elapsed() < self.min_frame_interval && self.latest.lock().is_some() {
+                return Ok(());
+            }
+        }
+        self.last_frame_at = Some(Instant::now());
+
         let mut fb = frame.buffer()?;
         let w = fb.width();
         let h = fb.height();
@@ -275,7 +289,7 @@ impl GraphicsCaptureApiHandler for CaptureCallback {
             self.capture_region.as_ref(),
             self.preserve_aspect,
         );
-        *self.latest.lock() = Some(scaled);
+        *self.latest.lock() = Some(Arc::new(scaled));
         Ok(())
     }
 
@@ -290,7 +304,8 @@ pub struct ScreenCapturer {
     target_h: u32,
     started_at: Instant,
     frame_number: u64,
-    latest: Arc<Mutex<Option<Vec<u8>>>>,
+    latest: Arc<Mutex<Option<Arc<Vec<u8>>>>>,
+    blank_frame: Arc<Vec<u8>>,
     src_w: Arc<Mutex<u32>>,
     src_h: Arc<Mutex<u32>>,
     closed: Arc<AtomicBool>,
@@ -302,6 +317,7 @@ impl ScreenCapturer {
         target: CaptureTarget,
         width: u32,
         height: u32,
+        fps: u32,
         capture_cursor: bool,
     ) -> Result<Self, RecorderError> {
         if width == 0 || height == 0 {
@@ -311,6 +327,8 @@ impl ScreenCapturer {
         check_windows_version()?;
 
         let latest = Arc::new(Mutex::new(None));
+        let blank_frame = Arc::new(vec![0u8; width as usize * height as usize * 4]);
+        let min_frame_interval = Duration::from_secs_f64(0.8 / fps.clamp(15, 60) as f64);
         let src_w = Arc::new(Mutex::new(0u32));
         let src_h = Arc::new(Mutex::new(0u32));
         let closed = Arc::new(AtomicBool::new(false));
@@ -356,6 +374,7 @@ impl ScreenCapturer {
                     closed: closed.clone(),
                     target_w: width,
                     target_h: height,
+                    min_frame_interval,
                     capture_region,
                     preserve_aspect: false,
                 };
@@ -384,6 +403,7 @@ impl ScreenCapturer {
                     closed: closed.clone(),
                     target_w: width,
                     target_h: height,
+                    min_frame_interval,
                     capture_region: None,
                     preserve_aspect: true,
                 };
@@ -413,6 +433,7 @@ impl ScreenCapturer {
             started_at: Instant::now(),
             frame_number: 0,
             latest,
+            blank_frame,
             src_w,
             src_h,
             closed,
@@ -437,8 +458,9 @@ impl ScreenCapturer {
         let data = self
             .latest
             .lock()
-            .clone()
-            .unwrap_or_else(|| vec![0u8; self.target_w as usize * self.target_h as usize * 4]);
+            .as_ref()
+            .map(Arc::clone)
+            .unwrap_or_else(|| Arc::clone(&self.blank_frame));
 
         Ok(Frame {
             data,

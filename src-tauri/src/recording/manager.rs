@@ -341,7 +341,7 @@ impl RecordingManager {
                     .map(|m| (m.sample_rate(), m.channels()));
 
                 let mut capturer =
-                    ScreenCapturer::new(capture_target, w, h, settings.capture_cursor)?;
+                    ScreenCapturer::new(capture_target, w, h, fps, settings.capture_cursor)?;
                 eprintln!("RecordFlow: Screen capturer initialized successfully");
 
                 let mut encoder = VideoEncoder::new(
@@ -476,7 +476,7 @@ impl RecordingManager {
 
                                     if let Some((enc, ew, eh)) = cam_encoder.as_mut() {
                                         if *ew == cam_frame.width && *eh == cam_frame.height {
-                                            if let Err(e) = enc.encode_frame(&cam_frame.data, elapsed_recording) {
+                                            if let Err(e) = enc.encode_frame(cam_frame.data.as_slice(), elapsed_recording) {
                                                 eprintln!("RecordFlow: camera track encode failed: {e}");
                                                 disable_camera = true;
                                             } else {
@@ -515,12 +515,12 @@ impl RecordingManager {
                             settings.system_audio_volume,
                         );
                         encoder.encode_frame_with_audio(
-                            &frame.data,
+                            frame.data.as_slice(),
                             elapsed_recording,
                             &audio_pcm,
                         )?;
                     } else {
-                        encoder.encode_frame(&frame.data, elapsed_recording)?;
+                        encoder.encode_frame(frame.data.as_slice(), elapsed_recording)?;
                     }
 
                     frame_count += 1;
