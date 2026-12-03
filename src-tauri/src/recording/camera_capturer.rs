@@ -12,9 +12,53 @@ use std::sync::{mpsc, Arc};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
+/// Try opening the webcam across multiple compatible formats (MJPEG 640x480 first, then
+/// highest framerate / native default for YUYV/NV12 webcams), retrying briefly in case
+/// Windows is still finishing releasing a preview handle from WebView2.
+fn open_camera_with_fallback(chosen_index: &CameraIndex) -> Result<Camera, String> {
+    let mut last_err = String::from("Unknown camera error");
+
+    for attempt in 0..3u32 {
+        let strategies = [
+            RequestedFormat::new::<RgbFormat>(RequestedFormatType::Closest(CameraFormat::new(
+                Resolution::new(640, 480),
+                FrameFormat::MJPEG,
+                30,
+            ))),
+            RequestedFormat::new::<RgbFormat>(RequestedFormatType::AbsoluteHighestFrameRate),
+            RequestedFormat::new::<RgbFormat>(RequestedFormatType::None),
+        ];
+
+        for requested_format in strategies {
+            match Camera::new(chosen_index.clone(), requested_format) {
+                Ok(mut cam) => match cam.open_stream() {
+                    Ok(()) => return Ok(cam),
+                    Err(e) => {
+                        last_err = format!("Camera open failed ({e})");
+                    }
+                },
+                Err(e) => {
+                    last_err = format!("Camera init failed ({e})");
+                }
+            }
+        }
+
+        if attempt < 2 {
+            eprintln!(
+                "RecordFlow: Camera open attempt {} failed ({}), retrying after driver release...",
+                attempt + 1,
+                last_err
+            );
+            thread::sleep(Duration::from_millis(250));
+        }
+    }
+
+    Err(last_err)
+}
+
 /// Asynchronous camera capturer.
 ///
-/// Runs webcam capture & JPEG decoding on a dedicated background thread so a
+/// Runs webcam capture & decoding on a dedicated background thread so a
 /// 15-30 fps camera never throttles a 60 fps screen recording loop.
 pub struct CameraCapturer {
     latest: Arc<Mutex<Option<Frame>>>,
@@ -51,7 +95,10 @@ impl CameraCapturer {
             None => list[0].index().clone(),
         };
 
-        eprintln!("RecordFlow: Starting async camera thread for index {:?}", chosen_index);
+        eprintln!(
+            "RecordFlow: Starting async camera thread for index {:?}",
+            chosen_index
+        );
 
         let latest: Arc<Mutex<Option<Frame>>> = Arc::new(Mutex::new(None));
         let stop_flag = Arc::new(AtomicBool::new(false));
@@ -63,28 +110,14 @@ impl CameraCapturer {
         let (init_tx, init_rx) = mpsc::channel::<Result<(), RecorderError>>();
 
         let worker = thread::spawn(move || {
-            let requested_format = RequestedFormat::new::<RgbFormat>(RequestedFormatType::Closest(
-                CameraFormat::new(Resolution::new(640, 480), FrameFormat::MJPEG, 30),
-            ));
-
-            let mut camera = match Camera::new(chosen_index, requested_format) {
+            let mut camera = match open_camera_with_fallback(&chosen_index) {
                 Ok(c) => c,
-                Err(e) => {
-                    let _ = init_tx.send(Err(RecorderError::device_not_found(format!(
-                        "Camera init failed ({e})"
-                    ))));
+                Err(msg) => {
+                    let _ = init_tx.send(Err(RecorderError::device_not_found(msg)));
                     failed_for_thread.store(true, Ordering::SeqCst);
                     return;
                 }
             };
-
-            if let Err(e) = camera.open_stream() {
-                let _ = init_tx.send(Err(RecorderError::device_not_found(format!(
-                    "Camera open failed ({e})"
-                ))));
-                failed_for_thread.store(true, Ordering::SeqCst);
-                return;
-            }
 
             let resolution = camera.resolution();
             eprintln!(
@@ -103,20 +136,39 @@ impl CameraCapturer {
                         Ok(decoded) => {
                             consecutive_errors = 0;
                             frame_number += 1;
-                            let width = decoded.width();
-                            let height = decoded.height();
+                            let src_w = decoded.width();
+                            let src_h = decoded.height();
+                            // Guarantee even H.264 dimensions for Media Foundation encoder
+                            let width = src_w - (src_w % 2);
+                            let height = src_h - (src_h % 2);
+                            if width < 16 || height < 16 {
+                                continue;
+                            }
                             let rgb = decoded.into_raw();
 
                             let mut bgra = Vec::with_capacity(width as usize * height as usize * 4);
-                            for px in rgb.chunks_exact(3) {
-                                bgra.push(px[2]);
-                                bgra.push(px[1]);
-                                bgra.push(px[0]);
-                                bgra.push(255);
+                            if width == src_w && height == src_h {
+                                for px in rgb.chunks_exact(3) {
+                                    bgra.push(px[2]);
+                                    bgra.push(px[1]);
+                                    bgra.push(px[0]);
+                                    bgra.push(255);
+                                }
+                            } else {
+                                let src_stride = src_w as usize * 3;
+                                for y in 0..height as usize {
+                                    let row = &rgb[y * src_stride..y * src_stride + width as usize * 3];
+                                    for px in row.chunks_exact(3) {
+                                        bgra.push(px[2]);
+                                        bgra.push(px[1]);
+                                        bgra.push(px[0]);
+                                        bgra.push(255);
+                                    }
+                                }
                             }
 
                             *latest_for_thread.lock() = Some(Frame {
-                                data: bgra,
+                                data: Arc::new(bgra),
                                 width,
                                 height,
                                 timestamp: 0,
@@ -149,7 +201,7 @@ impl CameraCapturer {
             let _ = camera.stop_stream();
         });
 
-        match init_rx.recv_timeout(Duration::from_secs(4)) {
+        match init_rx.recv_timeout(Duration::from_secs(6)) {
             Ok(Ok(())) => Ok(Self {
                 latest,
                 stop_flag,
@@ -170,7 +222,7 @@ impl CameraCapturer {
         }
     }
 
-    /// Non-blocking read of the most recently decoded webcam frame.
+    /// Non-blocking zero-copy read of the most recently decoded webcam frame.
     /// Returns `Ok(None)` while warming up before the first frame arrives.
     pub fn latest_frame(&self) -> Result<Option<Frame>, RecorderError> {
         if self.failed.load(Ordering::Relaxed) {
