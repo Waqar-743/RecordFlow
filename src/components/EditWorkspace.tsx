@@ -53,9 +53,51 @@ export function EditWorkspace({
   const geomRef = useRef<CanvasGeometry | null>(null);
   const dragRef = useRef<DragTarget | null>(null);
 
-  // Keep latest project in a ref for smooth 60fps requestAnimationFrame rendering
+  // Keep latest values in refs so playback rAF stays zero-churn without tearing down
   const projectRef = useRef<EditorProject | null>(project);
   projectRef.current = project;
+  const currentTimeRef = useRef(currentTime);
+  currentTimeRef.current = currentTime;
+  const activeTabRef = useRef(activeTab);
+  activeTabRef.current = activeTab;
+  const selectedBlurIdRef = useRef(selectedBlurId);
+  selectedBlurIdRef.current = selectedBlurId;
+  const selectedZoomIdRef = useRef(selectedZoomId);
+  selectedZoomIdRef.current = selectedZoomId;
+
+  const drawFrameNow = useCallback((overrideTime?: number) => {
+    const p = projectRef.current;
+    const canvas = canvasRef.current;
+    const sv = screenVideoRef.current;
+    const cv = cameraVideoRef.current;
+    if (!p || !canvas) return;
+
+    const dims = getAspectDimensions(p.canvas.aspectRatio, p.sourceWidth, p.sourceHeight, 1280);
+    if (canvas.width !== dims.width || canvas.height !== dims.height) {
+      canvas.width = dims.width;
+      canvas.height = dims.height;
+    }
+
+    const t = overrideTime ?? (sv ? sv.currentTime : currentTimeRef.current);
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      geomRef.current = renderCompositionFrame(
+        ctx,
+        p,
+        t,
+        {
+          screenVideo: sv && sv.readyState >= 2 ? sv : null,
+          cameraVideo: cv && p.cameraUrl && cv.readyState >= 2 ? cv : null,
+          customBgImage: customBgImgRef.current,
+        },
+        {
+          selectedBlurId: activeTabRef.current === "blur" ? selectedBlurIdRef.current : null,
+          selectedZoomId: activeTabRef.current === "zoom" ? selectedZoomIdRef.current : null,
+          showGuides: true,
+        },
+      );
+    }
+  }, []);
 
   // Reset playhead when loading a new project
   useEffect(() => {
@@ -71,13 +113,15 @@ export function EditWorkspace({
     const url = project?.canvas.customBackgroundUrl;
     if (!url) {
       customBgImgRef.current = null;
+      drawFrameNow();
       return;
     }
     const img = new Image();
     img.crossOrigin = "anonymous";
+    img.onload = () => drawFrameNow();
     img.src = url;
     customBgImgRef.current = img;
-  }, [project?.canvas.customBackgroundUrl]);
+  }, [drawFrameNow, project?.canvas.customBackgroundUrl]);
 
   // Apply live audio volume & mute balance to the screen video playback element
   useEffect(() => {
@@ -143,25 +187,27 @@ export function EditWorkspace({
     return () => window.removeEventListener("keydown", onKey);
   }, [project, togglePlay]);
 
-  // Continuous 60fps composition preview loop
+  // On-demand single-frame render whenever paused and any project/selection/playhead state changes
+  // (0% CPU/GPU usage when sitting idle in Edit Studio)
   useEffect(() => {
-    if (!project) return;
-    let rafId = 0;
+    if (!project || isPlaying) return;
+    const rafId = window.requestAnimationFrame(() => drawFrameNow(currentTime));
+    return () => window.cancelAnimationFrame(rafId);
+  }, [activeTab, currentTime, drawFrameNow, isPlaying, project, selectedBlurId, selectedZoomId]);
 
-    const renderTick = () => {
+  // Continuous 60fps composition loop ONLY while actively playing (throttles React UI time state to ~15fps)
+  useEffect(() => {
+    if (!project || !isPlaying) return;
+    let rafId = 0;
+    let lastUiSync = 0;
+
+    const renderTick = (now: number) => {
       const p = projectRef.current;
-      const canvas = canvasRef.current;
       const sv = screenVideoRef.current;
       const cv = cameraVideoRef.current;
 
-      if (p && canvas) {
-        const dims = getAspectDimensions(p.canvas.aspectRatio, p.sourceWidth, p.sourceHeight, 1280);
-        if (canvas.width !== dims.width || canvas.height !== dims.height) {
-          canvas.width = dims.width;
-          canvas.height = dims.height;
-        }
-
-        const t = sv ? sv.currentTime : currentTime;
+      if (p) {
+        const t = sv ? sv.currentTime : currentTimeRef.current;
         if (sv && !sv.paused) {
           if (t >= p.trimEnd) {
             sv.pause();
@@ -170,33 +216,19 @@ export function EditWorkspace({
             if (cv && p.cameraUrl) cv.currentTime = p.trimStart;
             setCurrentTime(p.trimStart);
             setIsPlaying(false);
-          } else {
+            drawFrameNow(p.trimStart);
+            return;
+          }
+          if (now - lastUiSync >= 66) {
+            lastUiSync = now;
             setCurrentTime(t);
-            // Keep camera drift within 80ms
-            if (cv && p.cameraUrl && Math.abs(cv.currentTime - t) > 0.08) {
-              cv.currentTime = t;
-            }
+          }
+          // Keep camera drift within 80ms
+          if (cv && p.cameraUrl && Math.abs(cv.currentTime - t) > 0.08) {
+            cv.currentTime = t;
           }
         }
-
-        const ctx = canvas.getContext("2d");
-        if (ctx) {
-          geomRef.current = renderCompositionFrame(
-            ctx,
-            p,
-            sv ? sv.currentTime : currentTime,
-            {
-              screenVideo: sv && sv.readyState >= 2 ? sv : null,
-              cameraVideo: cv && p.cameraUrl && cv.readyState >= 2 ? cv : null,
-              customBgImage: customBgImgRef.current,
-            },
-            {
-              selectedBlurId: activeTab === "blur" ? selectedBlurId : null,
-              selectedZoomId: activeTab === "zoom" ? selectedZoomId : null,
-              showGuides: true,
-            },
-          );
-        }
+        drawFrameNow(t);
       }
 
       rafId = window.requestAnimationFrame(renderTick);
@@ -204,7 +236,7 @@ export function EditWorkspace({
 
     rafId = window.requestAnimationFrame(renderTick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [activeTab, currentTime, project?.id, selectedBlurId, selectedZoomId]);
+  }, [drawFrameNow, isPlaying, project?.id]);
 
   // Convert pointer event into canvas pixel coordinates
   const getCanvasPoint = (e: ReactPointerEvent<HTMLCanvasElement>) => {
@@ -439,6 +471,8 @@ export function EditWorkspace({
         crossOrigin="anonymous"
         aria-hidden="true"
         className="pointer-events-none fixed left-0 top-0 -z-10 h-0.5 w-0.5 opacity-[0.001]"
+        onLoadedData={() => drawFrameNow()}
+        onSeeked={() => drawFrameNow()}
         onLoadedMetadata={(e) => {
           const v = e.currentTarget;
           if (Number.isFinite(v.duration) && v.duration > 0.2 && Math.abs(v.duration - project.duration) > 0.4) {
@@ -450,6 +484,7 @@ export function EditWorkspace({
               sourceHeight: v.videoHeight || p.sourceHeight,
             }));
           }
+          drawFrameNow();
         }}
       />
       {project.cameraUrl && (
@@ -461,6 +496,8 @@ export function EditWorkspace({
           preload="auto"
           crossOrigin="anonymous"
           aria-hidden="true"
+          onLoadedData={() => drawFrameNow()}
+          onSeeked={() => drawFrameNow()}
           className="pointer-events-none fixed left-0 top-0 -z-10 h-0.5 w-0.5 opacity-[0.001]"
         />
       )}
