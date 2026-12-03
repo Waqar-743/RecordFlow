@@ -57,7 +57,7 @@ Get the latest official release from [GitHub Releases](https://github.com/Waqar-
 | Installer | File Name | Size | Best For |
 | :--- | :--- | :---: | :--- |
 | **EXE Setup (Recommended)** | [`RecordFlow_1.3.6_x64-setup.exe`](https://github.com/Waqar-743/RecordFlow/releases/latest) | `2.98 MB` | Standard Windows 10/11 desktop installation |
-| **MSI Package** | [`RecordFlow_1.3.6_x64_en-US.msi`](https://github.com/Waqar-743/RecordFlow/releases/latest) | `3.60 MB` | Silent installs, IT rollouts & Group Policy |
+| **MSI Package** | [`RecordFlow_1.3.6_x64_en-US.msi`](https://github.com/Waqar-743/RecordFlow/releases/latest) | `3.61 MB` | Silent installs, IT rollouts & Group Policy |
 
 > **100% Offline & Private:** Rendered entirely on your computer. Zero bytes uploaded, zero watermarks, zero time limits.
 
