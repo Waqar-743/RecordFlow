@@ -38,6 +38,8 @@ export function useRecording(): UseRecordingResult {
 
   useEffect(() => {
     void refresh();
+    // In Tauri desktop mode, recording_status is pushed via native events; avoid waking IPC every second while idle
+    if (isTauriApp()) return;
     const id = window.setInterval(() => {
       void refresh();
     }, 1000);

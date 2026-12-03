@@ -15,7 +15,6 @@ export function createAudioLevelMeter(
   if (tracks.length === 0) return () => {};
 
   let active = true;
-  let rafId: number | null = null;
 
   try {
     const ctx = new AudioCtx();
@@ -30,9 +29,11 @@ export function createAudioLevelMeter(
     source.connect(analyser);
 
     const data = new Uint8Array(analyser.frequencyBinCount);
+    let lastReported = -1;
 
+    // Sample at ~12 fps instead of 60 fps rAF to avoid triggering 60 React re-renders/sec while idle
     const tick = () => {
-      if (!active) return;
+      if (!active || (typeof document !== "undefined" && document.hidden)) return;
       analyser.getByteFrequencyData(data);
       let sum = 0;
       for (let i = 0; i < data.length; i++) {
@@ -40,15 +41,19 @@ export function createAudioLevelMeter(
       }
       const avg = sum / Math.max(1, data.length);
       const normalized = Math.min(1, avg / 95);
-      onLevel(Math.pow(normalized, 0.72));
-      rafId = window.requestAnimationFrame(tick);
+      const scaled = Math.pow(normalized, 0.72);
+      if (Math.abs(scaled - lastReported) >= 0.015) {
+        lastReported = scaled;
+        onLevel(scaled);
+      }
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    tick();
+    const intervalId = window.setInterval(tick, 80);
 
     return () => {
       active = false;
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.clearInterval(intervalId);
       try {
         source.disconnect();
       } catch {
