@@ -305,6 +305,7 @@ export function probeVideoMetadata(
 export async function loadNativeRecordingIntoProject(
   filePath: string,
   fallbackDurationSec: number,
+  cameraPrefs?: { mirror?: boolean; shape?: string },
 ): Promise<EditorProject> {
   const screenUrl = localPathToUrl(filePath);
   const [meta, sidecars, waveform] = await Promise.all([
@@ -316,7 +317,7 @@ export async function loadNativeRecordingIntoProject(
   const fileName = filePath.split(/[\\/]/).pop()?.replace(/\.[^.]+$/, "") ?? "Recording";
   const duration = Math.max(meta.duration || fallbackDurationSec || 1, 0.5);
 
-  return createDefaultProject({
+  const project = createDefaultProject({
     name: fileName,
     screenUrl,
     screenPath: filePath,
@@ -328,4 +329,18 @@ export async function loadNativeRecordingIntoProject(
     cursorTrack: sidecars.cursorTrack,
     waveform,
   });
+
+  if (cameraPrefs) {
+    if (typeof cameraPrefs.mirror === "boolean") {
+      project.camera.mirror = cameraPrefs.mirror;
+    }
+    if (cameraPrefs.shape) {
+      const mapped = cameraPrefs.shape.toLowerCase();
+      if (mapped === "circle" || mapped === "rounded" || mapped === "square") {
+        project.camera.shape = mapped;
+      }
+    }
+  }
+
+  return project;
 }

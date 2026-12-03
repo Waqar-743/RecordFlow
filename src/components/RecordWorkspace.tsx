@@ -19,6 +19,7 @@ import type {
   WindowInfo,
 } from "../types";
 import { createAudioLevelMeter } from "../utils/audioMeter";
+import { registerPreviewReleaser } from "../utils/mediaPreview";
 import {
   AppWindowIcon,
   CameraIcon,
@@ -61,6 +62,7 @@ type Props = {
   onSelectAreaDirectly?: (region: CaptureRegion) => void;
   recordingStatus: RecordingStatus;
   recordingLoading: boolean;
+  suspendPreviews?: boolean;
   hotkeys: HotkeyConfig;
   recordingsFolder: string;
   onOpenRecordingsFolder: () => void;
@@ -104,6 +106,7 @@ export function RecordWorkspace({
   onSelectAreaDirectly,
   recordingStatus,
   recordingLoading,
+  suspendPreviews = false,
   hotkeys,
   recordingsFolder,
   onOpenRecordingsFolder,
@@ -119,6 +122,16 @@ export function RecordWorkspace({
   const [micLevel, setMicLevel] = useState(0);
   const [windowFilter, setWindowFilter] = useState("");
   const [camPreviewReady, setCamPreviewReady] = useState(false);
+  const [pageHidden, setPageHidden] = useState(() =>
+    typeof document !== "undefined" ? document.hidden : false,
+  );
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onVisibility = () => setPageHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
 
   const camMiniVideoRef = useRef<HTMLVideoElement | null>(null);
   const camStageVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -133,6 +146,7 @@ export function RecordWorkspace({
 
   const isRecording = recordingStatus.is_recording;
   const isPaused = recordingStatus.is_paused;
+  const previewsBlocked = isRecording || suspendPreviews || pageHidden;
 
   // Load microphones & cameras on mount
   useEffect(() => {
@@ -150,9 +164,9 @@ export function RecordWorkspace({
     };
   }, []);
 
-  // Live microphone VU meter when mic is enabled & not recording
+  // Live microphone VU meter when mic is enabled & idle (released before native recording or when hidden)
   useEffect(() => {
-    if (!settings.mic_enabled || isRecording || !navigator.mediaDevices?.getUserMedia) {
+    if (!settings.mic_enabled || previewsBlocked || !navigator.mediaDevices?.getUserMedia) {
       setMicLevel(0);
       return;
     }
@@ -160,14 +174,26 @@ export function RecordWorkspace({
     let stream: MediaStream | null = null;
     let stopMeter: (() => void) | null = null;
 
+    const releaseMic = () => {
+      cancelled = true;
+      stopMeter?.();
+      stopMeter = null;
+      stream?.getTracks().forEach((t) => t.stop());
+      stream = null;
+      setMicLevel(0);
+    };
+
+    const unregister = registerPreviewReleaser(releaseMic);
+
     void (async () => {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
         if (cancelled) {
-          stream.getTracks().forEach((t) => t.stop());
+          s.getTracks().forEach((t) => t.stop());
           return;
         }
-        stopMeter = createAudioLevelMeter(stream, (lvl) => {
+        stream = s;
+        stopMeter = createAudioLevelMeter(s, (lvl) => {
           if (!cancelled) setMicLevel(lvl);
         });
       } catch {
@@ -176,16 +202,18 @@ export function RecordWorkspace({
     })();
 
     return () => {
-      cancelled = true;
-      stopMeter?.();
-      stream?.getTracks().forEach((t) => t.stop());
-      setMicLevel(0);
+      unregister();
+      releaseMic();
     };
-  }, [isRecording, settings.mic_enabled, settings.microphone_device]);
+  }, [previewsBlocked, settings.mic_enabled, settings.microphone_device]);
 
-  // Live webcam preview stream when camera is enabled & idle (released during native Tauri recording)
+  // Live webcam preview stream when camera is enabled & idle (released immediately before native recording
+  // so Windows Media Foundation / nokhwa never hits an exclusive webcam device lock)
   useEffect(() => {
+    let cancelled = false;
+
     const release = () => {
+      cancelled = true;
       camStreamRef.current?.getTracks().forEach((t) => t.stop());
       camStreamRef.current = null;
       if (camMiniVideoRef.current) camMiniVideoRef.current.srcObject = null;
@@ -193,12 +221,13 @@ export function RecordWorkspace({
       setCamPreviewReady(false);
     };
 
-    if (!settings.camera_enabled || isRecording || !navigator.mediaDevices?.getUserMedia) {
+    if (!settings.camera_enabled || previewsBlocked || !navigator.mediaDevices?.getUserMedia) {
       release();
       return;
     }
 
-    let cancelled = false;
+    const unregister = registerPreviewReleaser(release);
+
     void (async () => {
       try {
         let deviceId: string | undefined;
@@ -212,12 +241,18 @@ export function RecordWorkspace({
           }
         }
 
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: deviceId
-            ? { deviceId: { exact: deviceId }, width: { ideal: 640 }, height: { ideal: 480 } }
-            : { width: { ideal: 640 }, height: { ideal: 480 } },
-          audio: false,
-        });
+        let stream: MediaStream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: deviceId
+              ? { deviceId: { ideal: deviceId }, width: { ideal: 640 }, height: { ideal: 480 } }
+              : { width: { ideal: 640 }, height: { ideal: 480 } },
+            audio: false,
+          });
+        } catch {
+          // Retry with unconstrained default camera if preferred deviceId/resolution was rejected
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
 
         if (cancelled) {
           stream.getTracks().forEach((t) => t.stop());
@@ -240,10 +275,10 @@ export function RecordWorkspace({
     })();
 
     return () => {
-      cancelled = true;
+      unregister();
       release();
     };
-  }, [isRecording, settings.camera_enabled, settings.selected_camera]);
+  }, [previewsBlocked, settings.camera_enabled, settings.selected_camera]);
 
   // Re-attach camera stream when switching capture modes
   useEffect(() => {

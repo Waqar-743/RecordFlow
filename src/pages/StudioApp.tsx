@@ -38,6 +38,7 @@ import {
   saveProjectToFile,
   tauriService,
 } from "../services/tauri.service";
+import { releaseAllMediaPreviews } from "../utils/mediaPreview";
 import type {
   AlertBannerItem,
   CaptureMode,
@@ -254,13 +255,14 @@ export function StudioApp() {
           ]
         : list;
 
-      const subset = ordered.slice(0, 24);
-      const batchSize = 6;
+      // Cap eager thumbnail capture to top 12 windows at lighter width to keep startup & RAM low
+      const subset = ordered.slice(0, 12);
+      const batchSize = 4;
       for (let i = 0; i < subset.length; i += batchSize) {
         const batch = subset.slice(i, i + batchSize);
         const results = await Promise.allSettled(
           batch.map(async (w) => {
-            const width = w.id === priorityWindowId ? 800 : 480;
+            const width = w.id === priorityWindowId ? 640 : 360;
             const bytes = await tauriService.getWindowThumbnail(w.id, width);
             const blob = new Blob([new Uint8Array(bytes)], { type: "image/png" });
             return [w.id, URL.createObjectURL(blob)] as const;
@@ -336,8 +338,7 @@ export function StudioApp() {
         }
       }
 
-      void refreshWindows();
-
+      // Defer expensive per-window PrintWindow thumbnails until the user switches to Window mode
       try {
         const cfg = await tauriService.getHotkeys();
         if (!cancelled && cfg) setHotkeys({ ...DEFAULT_HOTKEYS, ...cfg });
@@ -375,7 +376,7 @@ export function StudioApp() {
       winThumbUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
       winThumbUrlsRef.current.clear();
     };
-  }, [cancelCountdown, refreshThumbnails, refreshWindows, showAlert]);
+  }, [cancelCountdown, refreshThumbnails, showAlert]);
 
   const activeDisplay = useMemo(() => {
     if (!settings) return null;
@@ -385,6 +386,10 @@ export function StudioApp() {
   // Execute actual capture start (after optional countdown)
   const executeCaptureStart = useCallback(async () => {
     if (!settings) return;
+    // Release WebView2 webcam & mic preview streams BEFORE native Windows capture opens the
+    // physical webcam so Media Foundation / nokhwa never hits an exclusive device lock.
+    await releaseAllMediaPreviews(settings.camera_enabled && isTauriApp() ? 250 : 0);
+
     if (!isTauriApp()) {
       const ctrl = new BrowserCaptureController();
       browserCaptureRef.current = ctrl;
@@ -545,13 +550,18 @@ export function StudioApp() {
           const nextProj = await loadNativeRecordingIntoProject(
             outPath,
             recording.status.elapsed_seconds,
+            settings
+              ? { mirror: settings.camera_mirror, shape: settings.camera_shape }
+              : undefined,
           );
           setProject(nextProj);
           setWorkspace("edit");
           showAlert({
             severity: "success",
             title: "Recording captured",
-            message: "Opened in Edit Studio with your synced layers ready to customize.",
+            message: nextProj.cameraUrl
+              ? "Opened in Edit Studio with synced webcam and cursor layers ready to customize."
+              : "Opened in Edit Studio with your synced layers ready to customize.",
           });
         } catch (e) {
           showAlert({
@@ -876,6 +886,7 @@ export function StudioApp() {
           }}
           recordingStatus={recording.status}
           recordingLoading={recording.loading}
+          suspendPreviews={activeCountdown > 0 || recording.loading || recording.status.is_recording}
           hotkeys={hotkeys}
           recordingsFolder={recordingsFolder}
           onOpenRecordingsFolder={() => {

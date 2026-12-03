@@ -413,7 +413,19 @@ export async function loadNativeSidecars(mp4Path: string): Promise<{
 
   try {
     const camPath = getCameraSidecarPath(mp4Path);
-    if (await exists(camPath)) {
+    let camExists = false;
+    try {
+      camExists = await exists(camPath);
+    } catch {
+      // Fallback probe when user picked a custom recordings folder outside fs:scope
+      try {
+        const res = await fetch(convertFileSrc(camPath), { method: "HEAD" });
+        camExists = res.ok;
+      } catch {
+        camExists = false;
+      }
+    }
+    if (camExists) {
       cameraPath = camPath;
       cameraUrl = convertFileSrc(camPath);
     }
