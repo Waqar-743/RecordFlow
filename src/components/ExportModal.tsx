@@ -61,8 +61,8 @@ export function ExportModal({ isOpen, project, onClose, onExportComplete }: Prop
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
+  // Release rendered Blob memory whenever modal closes or reopens
   useEffect(() => {
-    if (!isOpen) return;
     setProgress(null);
     setRenderedBlob(null);
     setSavedPath(null);

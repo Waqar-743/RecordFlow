@@ -468,13 +468,13 @@ export function renderCompositionFrame(
     ctx.translate(-pivotX, -pivotY);
   }
 
-  // Draw screen source with high-quality filtering so animations & zoomed text stay sharp
+  // Draw screen source with fast hardware-accelerated bilinear filtering
   const screenSrc = sources.screenVideo;
   if (screenSrc) {
     const { w: sw, h: sh } = getDrawableDimensions(screenSrc);
     if (sw > 0 && sh > 0) {
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
+      ctx.imageSmoothingQuality = "medium";
       if (project.canvas.framing === "fill") {
         drawCoverImage(ctx, screenSrc, sw, sh, geom.frameX, geom.frameY, geom.frameW, geom.frameH);
       } else {
@@ -866,17 +866,26 @@ export function generateSyntheticWaveform(bars = 96): number[] {
   return out;
 }
 
-/** Extract real waveform peaks from a video/audio URL when decodable; falls back gracefully. */
+/** Extract real waveform peaks from smaller clips; skip full-file AudioContext decode on large MP4s to keep RAM low. */
 export async function extractWaveformFromUrl(url: string, bars = 96): Promise<number[]> {
+  const MAX_WAVEFORM_BYTES = 35 * 1024 * 1024; // 35 MB cap avoids 300MB+ RAM spikes on long recordings
   try {
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return generateSyntheticWaveform(bars);
     const res = await fetch(url);
+    const contentLen = Number(res.headers.get("content-length") || "0");
+    if (contentLen > MAX_WAVEFORM_BYTES) {
+      void res.body?.cancel?.().catch(() => {});
+      return generateSyntheticWaveform(bars);
+    }
     const buf = await res.arrayBuffer();
+    if (buf.byteLength > MAX_WAVEFORM_BYTES) {
+      return generateSyntheticWaveform(bars);
+    }
     const ctx = new AudioCtx();
-    const decoded = await ctx.decodeAudioData(buf.slice(0));
+    const decoded = await ctx.decodeAudioData(buf);
     const channel = decoded.getChannelData(0);
     const blockSize = Math.max(1, Math.floor(channel.length / bars));
     const peaks: number[] = [];

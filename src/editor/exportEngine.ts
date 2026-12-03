@@ -113,14 +113,9 @@ function seekVideoExact(video: HTMLVideoElement, timeSec: number, tolerance = 0.
       resolve();
     };
     const onSeeked = () => {
-      // Wait one animation frame when visible so Chromium finishes uploading the sought frame texture
-      if (typeof window.requestAnimationFrame === "function" && !document.hidden) {
-        window.requestAnimationFrame(() => finish());
-      } else {
-        finish();
-      }
+      finish();
     };
-    const timer = window.setTimeout(finish, 900);
+    const timer = window.setTimeout(finish, 750);
     video.addEventListener("seeked", onSeeked, { once: true });
     video.currentTime = clamped;
   });
@@ -521,14 +516,15 @@ async function pickWebCodecsVideoConfig(
       ? ["avc1.640033", "avc1.64002a", "avc1.4d002a", "avc1.42001f"]
       : ["vp09.00.41.08", "vp8"];
 
-  // Prefer quality latencyMode so offline exports never drop motion frames or degrade transitions
+  // Always prefer hardware GPU encoding (quality first, then hardware realtime) BEFORE
+  // falling back to CPU software encoding — avoids 5x-10x slow software fallback on Windows GPUs.
   const modes: Array<{
     hardwareAcceleration: HardwareAcceleration;
     latencyMode: LatencyMode;
   }> = [
     { hardwareAcceleration: "prefer-hardware", latencyMode: "quality" },
-    { hardwareAcceleration: "no-preference", latencyMode: "quality" },
     { hardwareAcceleration: "prefer-hardware", latencyMode: "realtime" },
+    { hardwareAcceleration: "no-preference", latencyMode: "quality" },
     { hardwareAcceleration: "no-preference", latencyMode: "realtime" },
   ];
 
@@ -624,6 +620,8 @@ export async function exportProjectLocally(
 
     const screenSource = screenStreamRes.source;
     const cameraSource = cameraStreamRes?.source ?? null;
+    // Allow GC of the top-level screen buffer reference once stream & audio init complete
+    screenArrayBuffer = null;
 
     const hasAudioEncoder =
       audioBuffer !== null && typeof AudioEncoder !== "undefined" && typeof AudioData !== "undefined";
@@ -697,9 +695,42 @@ export async function exportProjectLocally(
 
     videoEncoder.configure(videoEncoderConfig);
 
+    // Zero-latency event-driven backpressure via native WebCodecs `dequeue` event
+    // (avoids 15.6ms Windows setTimeout timer stalls during high-speed GPU encoding)
+    let dequeueResolve: (() => void) | null = null;
+    const onDequeue = () => {
+      if (dequeueResolve && videoEncoder.encodeQueueSize <= 8) {
+        const wake = dequeueResolve;
+        dequeueResolve = null;
+        wake();
+      }
+    };
+    videoEncoder.addEventListener("dequeue", onDequeue);
+
+    const waitForEncoderSlot = async () => {
+      while (videoEncoder.encodeQueueSize > 12) {
+        if (signal?.aborted) {
+          throw new DOMException("Export cancelled", "AbortError");
+        }
+        if (encodeError) throw encodeError;
+        await new Promise<void>((resolve) => {
+          const timer = window.setTimeout(() => {
+            if (dequeueResolve === done) dequeueResolve = null;
+            resolve();
+          }, 16);
+          const done = () => {
+            window.clearTimeout(timer);
+            resolve();
+          };
+          dequeueResolve = done;
+        });
+      }
+    };
+
     const startWall = performance.now();
+    let lastUiYield = startWall;
     const frameDurationUs = Math.round(1_000_000 / options.fps);
-    const progressStep = Math.max(4, Math.floor(options.fps / 4));
+    const progressStep = Math.max(8, Math.floor(options.fps / 2));
 
     try {
       for (let f = 0; f < totalFrames; f++) {
@@ -732,17 +763,13 @@ export async function exportProjectLocally(
         videoEncoder.encode(frame, { keyFrame: f % (options.fps * 2) === 0 });
         frame.close();
 
-        // Apply backpressure so hardware encoder never drops frames or spikes VRAM
-        while (videoEncoder.encodeQueueSize > 8) {
-          if (signal?.aborted) {
-            throw new DOMException("Export cancelled", "AbortError");
-          }
-          if (encodeError) throw encodeError;
-          await new Promise((r) => window.setTimeout(r, 4));
+        if (videoEncoder.encodeQueueSize > 12) {
+          await waitForEncoderSlot();
         }
 
-        if (f % progressStep === 0 || f === totalFrames - 1) {
-          const elapsed = (performance.now() - startWall) / 1000;
+        const now = performance.now();
+        if (f % progressStep === 0 || now - lastUiYield >= 180 || f === totalFrames - 1) {
+          const elapsed = (now - startWall) / 1000;
           const frac = (f + 1) / totalFrames;
           const eta = frac > 0.04 ? (elapsed / frac) * (1 - frac) : null;
           onProgress({
@@ -753,8 +780,10 @@ export async function exportProjectLocally(
             etaSeconds: eta,
             message: `Rendering frame ${f + 1} of ${totalFrames} (${width}×${height})…`,
           });
-          // Let the UI paint progress smoothly without blocking the event loop
-          await new Promise((r) => window.setTimeout(r, 0));
+          if (now - lastUiYield >= 180) {
+            lastUiYield = now;
+            await new Promise((r) => window.setTimeout(r, 0));
+          }
         }
       }
 
@@ -770,6 +799,7 @@ export async function exportProjectLocally(
       await videoEncoder.flush();
       if (encodeError) throw encodeError;
     } finally {
+      videoEncoder.removeEventListener("dequeue", onDequeue);
       screenSource.dispose();
       cameraSource?.dispose();
       try {
