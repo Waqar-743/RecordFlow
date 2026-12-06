@@ -15,7 +15,7 @@
       <img alt="Official Website" src="https://img.shields.io/badge/Website-Live%20Interactive%20Demo-ff6b4a?style=for-the-badge&logo=googlechrome&logoColor=white" />
     </a>
     <a href="https://github.com/Waqar-743/RecordFlow/releases/latest">
-      <img alt="Download RecordFlow v1.3.6" src="https://img.shields.io/badge/Download-v1.3.6%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white" />
+      <img alt="Download RecordFlow v1.3.7" src="https://img.shields.io/badge/Download-v1.3.7%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white" />
     </a>
   </p>
 
@@ -56,8 +56,8 @@ Get the latest official release from [GitHub Releases](https://github.com/Waqar-
 
 | Installer | File Name | Size | Best For |
 | :--- | :--- | :---: | :--- |
-| **EXE Setup (Recommended)** | [`RecordFlow_1.3.6_x64-setup.exe`](https://github.com/Waqar-743/RecordFlow/releases/latest) | `2.98 MB` | Standard Windows 10/11 desktop installation |
-| **MSI Package** | [`RecordFlow_1.3.6_x64_en-US.msi`](https://github.com/Waqar-743/RecordFlow/releases/latest) | `3.61 MB` | Silent installs, IT rollouts & Group Policy |
+| **EXE Setup (Recommended)** | [`RecordFlow_1.3.7_x64-setup.exe`](https://github.com/Waqar-743/RecordFlow/releases/latest) | `2.98 MB` | Standard Windows 10/11 desktop installation |
+| **MSI Package** | [`RecordFlow_1.3.7_x64_en-US.msi`](https://github.com/Waqar-743/RecordFlow/releases/latest) | `3.61 MB` | Silent installs, IT rollouts & Group Policy |
 
 > **100% Offline & Private:** Rendered entirely on your computer. Zero bytes uploaded, zero watermarks, zero time limits.
 
@@ -84,7 +84,7 @@ Get the latest official release from [GitHub Releases](https://github.com/Waqar-
 - **Frame Rates & Quality:** `60 fps` or `30 fps` with `Best`, `High`, and `Small` quality profiles.
 
 ### 4. Studio Experience, Floating Controls, Themes & Teleprompter
-- **Draggable Invisible Floating Controls:** Compact always-on-top recording pill (timer, Pause/Resume, Stop) that spawns automatically when recording starts, can be dragged to any corner (remembers its position), and stays 100% invisible in the recorded video via `WDA_EXCLUDEFROMCAPTURE`.
+- **Draggable Live Camera Bubble & Floating Controls:** Always-on-top recording pill (timer, Pause/Resume, Stop) with an attached live mirrored webcam face bubble when Camera is enabled—drag it anywhere on screen (remembers its position) while staying excluded from raw screen capture (`WDA_EXCLUDEFROMCAPTURE`) and recording your clean `.cam.mp4` layer in sync.
 - **Invisible Presenter Script Teleprompter:** Always-on-top script window protected by `WDA_EXCLUDEFROMCAPTURE` so you maintain eye contact while reading notes unseen by viewers.
 - **8 Dynamic Studio Themes:** Switch live with instant surface updates and persistence across **Obsidian Flame**, **Molten Ember**, **Crimson Noir**, **Burnished Copper**, **Velvet Rosé**, **Royal Amethyst**, **Editorial Ivory**, and **Alabaster Sun**.
 - **Conflict-Free Shortcuts & System Tray:** Automatic hotkey conflict detection with fallback and dismissible alert banners.
@@ -93,7 +93,7 @@ Get the latest official release from [GitHub Releases](https://github.com/Waqar-
 
 ## Why RecordFlow?
 
-| Capability | RecordFlow v1.3.6 | Cloud Recorders (Loom, etc.) | Heavy Suites (OBS / Camtasia) |
+| Capability | RecordFlow v1.3.7 | Cloud Recorders (Loom, etc.) | Heavy Suites (OBS / Camtasia) |
 | :--- | :---: | :---: | :---: |
 | **Price** | **Free & Open Source** | Monthly subscription | Free (OBS) / Paid (Camtasia) |
 | **Installer Size** | **2.98 MB** | 120–250 MB | 150–600 MB+ |
