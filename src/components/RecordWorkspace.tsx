@@ -1014,12 +1014,12 @@ export function RecordWorkspace({
                 {/* Floating Live Camera Preview Indicator on Stage */}
                 {settings.camera_enabled && (
                   <div
-                    className="absolute bottom-3 right-3 h-16 w-16 overflow-hidden rounded-full border-2 shadow-xl"
+                    className="absolute bottom-3 right-3 h-20 w-20 overflow-hidden rounded-full border-2 shadow-xl"
                     style={{
                       borderColor: "var(--accent)",
                       background: "var(--surface-2)",
                     }}
-                    title="Camera will be recorded as an independent editable layer"
+                    title="Live webcam preview — floats attached to Stop/Pause controls while recording"
                   >
                     <video
                       ref={camStageVideoRef}
@@ -1028,9 +1028,20 @@ export function RecordWorkspace({
                       className="h-full w-full object-cover"
                       style={{ transform: settings.camera_mirror ? "scaleX(-1)" : undefined }}
                     />
+                    {camPreviewReady && !isRecording && (
+                      <span
+                        className="absolute bottom-1.5 right-1.5 h-2.5 w-2.5 rounded-full rf-rec-dot"
+                        style={{ background: "#22c55e", border: "1.5px solid #120f0f" }}
+                      />
+                    )}
                     {!camPreviewReady && (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <CameraIcon className="h-5 w-5" style={{ color: "var(--text-3)" }} />
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 text-center px-1">
+                        <CameraIcon className="h-5 w-5" style={{ color: isRecording ? "var(--accent)" : "var(--text-3)" }} />
+                        {isRecording && (
+                          <span className="text-[9px] font-semibold leading-tight" style={{ color: "var(--text-2)" }}>
+                            Live overlay
+                          </span>
+                        )}
                       </div>
                     )}
                   </div>

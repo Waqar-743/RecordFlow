@@ -6,6 +6,7 @@ import { CountdownOverlay } from "../components/CountdownOverlay";
 import { EditWorkspace } from "../components/EditWorkspace";
 import { ExportModal } from "../components/ExportModal";
 import {
+  FLOATING_CONTROLS_CAMERA_HEIGHT,
   FLOATING_CONTROLS_HEIGHT,
   FLOATING_CONTROLS_POS_KEY,
   FLOATING_CONTROLS_WIDTH,
@@ -56,6 +57,7 @@ const FLOATING_CONTROLS_WINDOW_LABEL = "recording-controls";
 function resolveFloatingControlsPosition(
   displays: DisplayInfo[],
   activeDisplay: DisplayInfo | null,
+  pillHeight: number,
 ): { x: number; y: number } {
   const dpr = window.devicePixelRatio || 1;
   const logicalDisplays = displays.map((d) => ({
@@ -72,16 +74,22 @@ function resolveFloatingControlsPosition(
       if (typeof parsed.x === "number" && typeof parsed.y === "number" && Number.isFinite(parsed.x) && Number.isFinite(parsed.y)) {
         const savedX = Math.round(parsed.x);
         const savedY = Math.round(parsed.y);
-        const fitsDisplay =
-          logicalDisplays.length === 0 ||
-          logicalDisplays.some(
-            (d) =>
-              savedX >= d.x - 16 &&
-              savedY >= d.y - 16 &&
-              savedX + FLOATING_CONTROLS_WIDTH <= d.x + d.w + 16 &&
-              savedY + FLOATING_CONTROLS_HEIGHT <= d.y + d.h + 16,
+        const matchedDisplay = logicalDisplays.find(
+          (d) =>
+            savedX >= d.x - 16 &&
+            savedY >= d.y - 16 &&
+            savedX + FLOATING_CONTROLS_WIDTH <= d.x + d.w + 16 &&
+            savedY <= d.y + d.h,
+        );
+        if (matchedDisplay) {
+          // Clamp Y inside matched display when switching between pill-only and camera+pill height
+          const clampedY = Math.max(
+            matchedDisplay.y + 12,
+            Math.min(matchedDisplay.y + matchedDisplay.h - pillHeight - 16, savedY),
           );
-        if (fitsDisplay) {
+          return { x: savedX, y: clampedY };
+        }
+        if (logicalDisplays.length === 0) {
           return { x: savedX, y: savedY };
         }
       }
@@ -98,13 +106,13 @@ function resolveFloatingControlsPosition(
     const lh = Math.max(240, Math.round(target.height / dpr));
     return {
       x: Math.max(lx + 16, lx + lw - FLOATING_CONTROLS_WIDTH - 24),
-      y: Math.max(ly + 16, ly + lh - FLOATING_CONTROLS_HEIGHT - 72),
+      y: Math.max(ly + 16, ly + lh - pillHeight - 72),
     };
   }
 
   return {
     x: Math.max(24, (window.screen?.availWidth ?? 1280) - FLOATING_CONTROLS_WIDTH - 24),
-    y: Math.max(24, (window.screen?.availHeight ?? 760) - FLOATING_CONTROLS_HEIGHT - 72),
+    y: Math.max(24, (window.screen?.availHeight ?? 760) - pillHeight - 72),
   };
 }
 
@@ -466,11 +474,13 @@ export function StudioApp() {
     }
   }, [recording, showAlert]);
 
-  // Auto-open/close the capture-excluded floating recording control pill in Tauri desktop mode
+  // Auto-open/close the capture-excluded floating recording control pill (+ live webcam bubble) in Tauri desktop mode
   const displaysRef = useRef<DisplayInfo[]>(displays);
   displaysRef.current = displays;
   const activeDisplayRef = useRef<DisplayInfo | null>(activeDisplay);
   activeDisplayRef.current = activeDisplay;
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
 
   useEffect(() => {
     if (!isTauriApp()) return;
@@ -481,17 +491,29 @@ export function StudioApp() {
         const existing = await WebviewWindow.getByLabel(FLOATING_CONTROLS_WINDOW_LABEL);
         if (recording.status.is_recording) {
           if (existing || cancelled) return;
+          const curSettings = settingsRef.current;
+          const showCam = Boolean(curSettings?.camera_enabled);
+          const pillHeight = showCam
+            ? FLOATING_CONTROLS_CAMERA_HEIGHT
+            : FLOATING_CONTROLS_HEIGHT;
           const pos = resolveFloatingControlsPosition(
             displaysRef.current,
             activeDisplayRef.current,
+            pillHeight,
           );
+          const params = new URLSearchParams({
+            controls: "1",
+            camera: showCam ? "1" : "0",
+            mirror: curSettings?.camera_mirror === false ? "0" : "1",
+            shape: (curSettings?.camera_shape ?? "Circle").toLowerCase(),
+          });
           const pill = new WebviewWindow(FLOATING_CONTROLS_WINDOW_LABEL, {
-            url: "/?controls=1",
+            url: `/?${params.toString()}`,
             title: "RecordFlow Controls",
             x: pos.x,
             y: pos.y,
             width: FLOATING_CONTROLS_WIDTH,
-            height: FLOATING_CONTROLS_HEIGHT,
+            height: pillHeight,
             decorations: false,
             transparent: true,
             shadow: false,
@@ -1070,6 +1092,10 @@ export function StudioApp() {
             isPaused={recording.status.is_paused}
             elapsedSeconds={recording.status.elapsed_seconds}
             loading={recording.loading}
+            cameraEnabled={settings.camera_enabled}
+            cameraMirror={settings.camera_mirror}
+            cameraShape={settings.camera_shape}
+            cameraStream={browserCaptureRef.current?.getCameraStream() ?? null}
             onPause={() => void handlePauseRecording()}
             onResume={() => void handleResumeRecording()}
             onStop={() => void handleStopRecording()}
