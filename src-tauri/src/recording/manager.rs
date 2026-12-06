@@ -3,7 +3,7 @@ use crate::error::RecorderError;
 use crate::recording::audio_capturer::LiveAudioMixer;
 use crate::recording::camera_capturer::CameraCapturer;
 use crate::recording::cursor_tracker::{CursorTracker, TrackArea};
-use crate::recording::screen_capturer::{CaptureTarget, ScreenCapturer};
+use crate::recording::screen_capturer::{CaptureTarget, Frame, ScreenCapturer};
 use crate::recording::status::RecordingStatus;
 use crate::recording::video_encoder::VideoEncoder;
 use crate::state::app_state::{AppState, CaptureMode, CaptureRegion, Resolution};
@@ -33,6 +33,7 @@ pub struct RecordingManager {
     last_session: Arc<Mutex<Option<TimerSession>>>,
     stop_flag: Arc<AtomicBool>,
     pause_flag: Arc<AtomicBool>,
+    live_camera_frame: Arc<Mutex<Option<Frame>>>,
     worker: Arc<Mutex<Option<JoinHandle<Result<(), RecorderError>>>>>,
     tick_task: Arc<Mutex<Option<tauri::async_runtime::JoinHandle<()>>>>,
 }
@@ -133,9 +134,60 @@ impl RecordingManager {
             last_session: Arc::new(Mutex::new(None)),
             stop_flag: Arc::new(AtomicBool::new(false)),
             pause_flag: Arc::new(AtomicBool::new(false)),
+            live_camera_frame: Arc::new(Mutex::new(None)),
             worker: Arc::new(Mutex::new(None)),
             tick_task: Arc::new(Mutex::new(None)),
         }
+    }
+
+    /// Return a compact center-cropped RGBA binary packet for the floating live webcam bubble:
+    /// Header (16 bytes LE): [frame_number: u64, width: u32, height: u32], followed by RGBA bytes.
+    /// Returns an empty Vec if no newer camera frame is available than `since_frame`.
+    pub fn latest_live_camera_preview_packet(&self, since_frame: u64, max_dim: u32) -> Vec<u8> {
+        let frame = {
+            let guard = self.live_camera_frame.lock();
+            match guard.as_ref() {
+                Some(f) if f.frame_number > since_frame && f.width >= 16 && f.height >= 16 => {
+                    f.clone()
+                }
+                _ => return Vec::new(),
+            }
+        };
+
+        let src_w = frame.width as usize;
+        let src_h = frame.height as usize;
+        let expected = src_w.saturating_mul(src_h).saturating_mul(4);
+        if frame.data.len() < expected {
+            return Vec::new();
+        }
+
+        // Center-crop to a clean square for the floating face bubble and downscale to `dst`
+        let side = src_w.min(src_h);
+        let crop_x = (src_w - side) / 2;
+        let crop_y = (src_h - side) / 2;
+        let dst = (max_dim.clamp(64, 240) as usize).min(side).max(16);
+
+        let mut out = Vec::with_capacity(16 + dst * dst * 4);
+        out.extend_from_slice(&frame.frame_number.to_le_bytes());
+        out.extend_from_slice(&(dst as u32).to_le_bytes());
+        out.extend_from_slice(&(dst as u32).to_le_bytes());
+
+        let src = frame.data.as_slice();
+        for dy in 0..dst {
+            let sy = crop_y + (dy * side) / dst;
+            let row_off = sy * src_w * 4;
+            for dx in 0..dst {
+                let sx = crop_x + (dx * side) / dst;
+                let idx = row_off + sx * 4;
+                // BGRA -> RGBA opaque
+                out.push(src[idx + 2]);
+                out.push(src[idx + 1]);
+                out.push(src[idx]);
+                out.push(255);
+            }
+        }
+
+        out
     }
 
     pub fn snapshot_status(&self) -> RecordingStatus {
@@ -246,7 +298,9 @@ impl RecordingManager {
 
         let stop_flag = self.stop_flag.clone();
         let pause_flag = self.pause_flag.clone();
+        let live_camera_frame = self.live_camera_frame.clone();
         let state = self.state.clone();
+        *live_camera_frame.lock() = None;
 
         let (ready_tx, ready_rx) = mpsc::channel::<Result<(), RecorderError>>();
 
@@ -448,6 +502,8 @@ impl RecordingManager {
                                     && cam_frame.width >= 16
                                     && cam_frame.height >= 16
                                 {
+                                    // Share zero-copy Arc frame with floating live webcam bubble
+                                    *live_camera_frame.lock() = Some(cam_frame.clone());
                                     let enc_w = cam_frame.width - (cam_frame.width % 2);
                                     let enc_h = cam_frame.height - (cam_frame.height % 2);
                                     if cam_encoder.is_none() {
@@ -496,6 +552,7 @@ impl RecordingManager {
                         }
                     }
                     if disable_camera {
+                        *live_camera_frame.lock() = None;
                         if let Some(cam) = camera.as_mut() {
                             cam.stop();
                         }
@@ -539,6 +596,7 @@ impl RecordingManager {
                 }
 
                 eprintln!("RecordFlow: Stopping capture, encoded {} total frames", frame_count);
+                *live_camera_frame.lock() = None;
                 let cursor_track = cursor_tracker.take().and_then(|t| t.stop());
                 capturer.stop();
                 if let Some(cam) = camera.as_mut() {

@@ -19,8 +19,8 @@ use crate::commands::hotkeys::{
     HotkeyRuntime,
 };
 use crate::commands::recording::{
-    get_recording_status, get_timer_state, pause_recording, pause_timer, resume_recording,
-    resume_timer, start_recording, start_timer, stop_recording, stop_timer,
+    get_live_camera_frame, get_recording_status, get_timer_state, pause_recording, pause_timer,
+    resume_recording, resume_timer, start_recording, start_timer, stop_recording, stop_timer,
 };
 use crate::commands::settings::{get_settings, update_settings};
 use crate::recording::manager::RecordingManager;
@@ -114,6 +114,7 @@ pub fn run() {
             pause_recording,
             resume_recording,
             get_recording_status,
+            get_live_camera_frame,
             // Timer aliases
             start_timer,
             stop_timer,

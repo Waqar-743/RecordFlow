@@ -135,6 +135,21 @@ pub async fn get_recording_status(
     Ok(state.inner().snapshot_status())
 }
 
+/// Stream the latest downscaled live webcam frame (raw binary RGBA packet) to the
+/// floating recording overlay without opening a second conflicting camera handle.
+#[tauri::command]
+pub fn get_live_camera_frame(
+    since_frame: u64,
+    max_dim: Option<u32>,
+    state: State<'_, Arc<RecordingManager>>,
+) -> tauri::ipc::Response {
+    let dim = max_dim.unwrap_or(160);
+    let packet = state
+        .inner()
+        .latest_live_camera_preview_packet(since_frame, dim);
+    tauri::ipc::Response::new(packet)
+}
+
 // Alias commands for a "timer" app naming convention.
 #[tauri::command]
 pub async fn start_timer(
