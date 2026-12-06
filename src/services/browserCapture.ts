@@ -30,6 +30,7 @@ export interface BrowserSessionResult {
 export class BrowserCaptureController {
   private screenRecorder: MediaRecorder | null = null;
   private cameraRecorder: MediaRecorder | null = null;
+  private cameraStream: MediaStream | null = null;
   private screenChunks: BlobPart[] = [];
   private cameraChunks: BlobPart[] = [];
   private streams: MediaStream[] = [];
@@ -157,6 +158,7 @@ export class BrowserCaptureController {
           video: { width: { ideal: 640 }, height: { ideal: 480 } },
           audio: false,
         });
+        this.cameraStream = camStream;
         this.streams.push(camStream);
         const camMime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
           ? "video/webm;codecs=vp9"
@@ -205,6 +207,10 @@ export class BrowserCaptureController {
     };
   }
 
+  getCameraStream(): MediaStream | null {
+    return this.cameraStream;
+  }
+
   pause() {
     if (this.pausedAt !== null) return;
     this.pausedAt = performance.now();
@@ -251,6 +257,7 @@ export class BrowserCaptureController {
       s.getTracks().forEach((t) => t.stop());
     }
     this.streams = [];
+    this.cameraStream = null;
     this.screenRecorder = null;
     this.cameraRecorder = null;
 

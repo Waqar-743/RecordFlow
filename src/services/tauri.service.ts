@@ -604,6 +604,10 @@ export const tauriService = {
   pauseRecording: () => invoke<string>("pause_recording"),
   resumeRecording: () => invoke<string>("resume_recording"),
   getRecordingStatus: () => invoke<RecordingStatus>("get_recording_status"),
+  getLiveCameraFrame: async (sinceFrame: number, maxDim = 160): Promise<ArrayBuffer> => {
+    if (!isTauriApp()) return new ArrayBuffer(0);
+    return tauriInvoke<ArrayBuffer>("get_live_camera_frame", { sinceFrame, maxDim });
+  },
 
   getLastRecordingInfo: () => invoke<RecordingInfo>("get_last_recording_info"),
   getRecordingsFolder: () => invoke<string>("get_recordings_folder"),
