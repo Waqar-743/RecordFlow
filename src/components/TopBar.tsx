@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "../theme/ThemeProvider";
 import { THEMES } from "../theme/themes";
+import type { UpdatePhase } from "../hooks/useAppUpdates";
 import type { WorkspaceMode } from "../types";
 import {
+  ArrowUpCircleIcon,
   BrandLogoIcon,
   CheckIcon,
   ChevronDownIcon,
   FileTextIcon,
   FilmIcon,
   FolderOpenIcon,
+  InfoIcon,
   KeyboardIcon,
   PaletteIcon,
   RecordDotIcon,
@@ -29,6 +32,10 @@ type Props = {
   onOpenProject: () => void;
   onSaveProject: () => void;
   onOpenShortcuts: () => void;
+  onOpenAbout: () => void;
+  /** Present only while an update is available, downloading or ready to install. */
+  update?: { phase: UpdatePhase; version: string | null; percent: number | null } | null;
+  onOpenUpdate?: () => void;
 };
 
 function formatClock(sec: number): string {
@@ -50,6 +57,9 @@ export function TopBar({
   onOpenProject,
   onSaveProject,
   onOpenShortcuts,
+  onOpenAbout,
+  update,
+  onOpenUpdate,
 }: Props) {
   const { theme, setTheme } = useTheme();
   const [themeOpen, setThemeOpen] = useState(false);
@@ -75,7 +85,7 @@ export function TopBar({
 
   return (
     <header
-      className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-4 px-5 select-none"
+      className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-4 px-5 select-none [&_button]:whitespace-nowrap"
       style={{
         background: "var(--bg-elev)",
         borderBottom: "1px solid var(--border)",
@@ -194,7 +204,7 @@ export function TopBar({
             }}
           >
             <FolderOpenIcon className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} />
-            <span>Open project</span>
+            <span className="hidden xl:inline">Open project</span>
           </button>
 
           <button
@@ -225,7 +235,7 @@ export function TopBar({
             }}
           >
             <SaveIcon className="h-3.5 w-3.5" />
-            <span>Save project</span>
+            <span className="hidden xl:inline">Save project</span>
           </button>
         </div>
       </div>
@@ -260,11 +270,43 @@ export function TopBar({
           </div>
         )}
 
+        {/* Update available / downloading / ready */}
+        {update && onOpenUpdate && (
+          <button
+            type="button"
+            onClick={onOpenUpdate}
+            title={
+              update.phase === "ready"
+                ? `RecordFlow ${update.version ?? ""} is downloaded. Click to restart and install.`
+                : update.phase === "downloading"
+                  ? `Downloading RecordFlow ${update.version ?? ""}…`
+                  : `RecordFlow ${update.version ?? ""} is available`
+            }
+            aria-label="Software update"
+            className="rf-pop-in inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90"
+            style={{
+              background: update.phase === "ready" ? "var(--accent)" : "var(--accent-soft)",
+              border: "1px solid var(--accent)",
+              color: update.phase === "ready" ? "var(--accent-fg)" : "var(--accent)",
+            }}
+          >
+            <ArrowUpCircleIcon className="h-3.5 w-3.5" />
+            <span className="hidden xl:inline">
+              {update.phase === "ready"
+                ? "Install update"
+                : update.phase === "downloading"
+                  ? `Update ${update.percent !== null ? `${update.percent}%` : "…"}`
+                  : `Update ${update.version ?? ""}`}
+            </span>
+          </button>
+        )}
+
         {/* Interactive Theme Selector Dropdown */}
         <div className="relative" ref={dropdownRef}>
           <button
             type="button"
             onClick={() => setThemeOpen((v) => !v)}
+            title={`Theme: ${theme.name}`}
             aria-expanded={themeOpen}
             aria-haspopup="listbox"
             className="inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors"
@@ -285,7 +327,7 @@ export function TopBar({
                 style={{ background: theme.swatch[2] }}
               />
             </span>
-            <span>{theme.name}</span>
+            <span className="hidden min-[1400px]:inline">{theme.name}</span>
             <ChevronDownIcon
               className={`h-3.5 w-3.5 transition-transform ${themeOpen ? "rotate-180" : ""}`}
               style={{ color: "var(--text-3)" }}
@@ -419,7 +461,7 @@ export function TopBar({
           }
         >
           <FileTextIcon className="h-3.5 w-3.5" />
-          <span>Script</span>
+          <span className="hidden xl:inline">Script</span>
         </button>
 
         {/* Shortcuts Config Menu */}
@@ -435,7 +477,23 @@ export function TopBar({
           }}
         >
           <KeyboardIcon className="h-3.5 w-3.5" />
-          <span>Shortcuts</span>
+          <span className="hidden xl:inline">Shortcuts</span>
+        </button>
+
+        {/* About, version & updates */}
+        <button
+          type="button"
+          onClick={onOpenAbout}
+          title="About RecordFlow, version & updates"
+          aria-label="About RecordFlow"
+          className="inline-flex items-center rounded-lg p-1.5 transition-colors"
+          style={{
+            background: "var(--surface)",
+            border: "1px solid var(--border)",
+            color: "var(--text-2)",
+          }}
+        >
+          <InfoIcon className="h-4 w-4" />
         </button>
       </div>
     </header>

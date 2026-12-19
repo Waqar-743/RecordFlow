@@ -1,5 +1,16 @@
 name: Build and Release
 
+# Publishes a signed Windows release that installed copies of RecordFlow can update to
+# from inside the app. See docs/UPDATES.md for the full guide.
+#
+# Before the first run, add these repository secrets
+# (Settings → Secrets and variables → Actions):
+#   TAURI_SIGNING_PRIVATE_KEY           contents of your private updater key file
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  its password
+#
+# To release: bump the version in package.json, src-tauri/tauri.conf.json and
+# src-tauri/Cargo.toml, add docs/releases/<version>.md, then push the tag v<version>.
+
 on:
   push:
     tags:
@@ -7,13 +18,15 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version tag (e.g., v1.3.7)'
+        description: 'Version tag to release (e.g. v1.4.0). Must match the app version.'
         required: true
-        default: 'v1.3.7'
 
-# Required permissions for creating releases
 permissions:
   contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.version || github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   build-windows:
@@ -22,6 +35,48 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Resolve version and check it matches the app
+        id: meta
+        shell: bash
+        env:
+          TAG: ${{ github.event.inputs.version || github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          pkg=$(node -p "require('./package.json').version")
+          conf=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          cargo=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -1)
+          echo "tag=$TAG  package.json=$pkg  tauri.conf.json=$conf  Cargo.toml=$cargo"
+          for v in "$pkg" "$conf" "$cargo"; do
+            if [ "$v" != "$version" ]; then
+              echo "::error::Tag $TAG does not match the app version ($pkg / $conf / $cargo). Bump all three first."
+              exit 1
+            fi
+          done
+          notes="docs/releases/${version}.md"
+          if [ ! -f "$notes" ]; then
+            echo "::error::Missing release notes: $notes. The in-app update pop-up shows these notes."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          {
+            echo "notes<<RF_NOTES_EOF"
+            cat "$notes"
+            echo
+            echo "RF_NOTES_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check the updater signing key is configured
+        shell: bash
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::TAURI_SIGNING_PRIVATE_KEY is not set. Without it, installed apps cannot verify or receive this update. See docs/UPDATES.md."
+            exit 1
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -40,29 +95,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Tauri app
+      - name: Build, sign and publish
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          tagName: ${{ github.event.inputs.version || github.ref_name }}
-          releaseName: 'RecordFlow ${{ github.event.inputs.version || github.ref_name }}'
-          releaseBody: |
-            ## RecordFlow v1.3.7 — Live On-Screen Webcam Face Bubble Attached to Draggable Stop/Pause Controls
-
-            ### Download
-            Download the `.exe` or `.msi` installer for Windows below. 100% free, open-source, no watermarks, and zero cloud uploads.
-
-            ### What's New in v1.3.7
-            - **Live On-Screen Webcam Face Bubble While Recording**:
-              - When Camera is enabled, your live mirrored face bubble (`144×144`, matching your chosen Circle/Rounded/Square shape) now floats right on top of your screen **directly attached to the Timer / Pause / Stop control pill**—so you always see yourself live while recording without waiting for Edit Studio or export.
-              - **Draggable Anywhere Together**: Grab the live face bubble, grip handle, or timer bar to drag and drop the entire Camera + Stop/Pause unit anywhere across your display(s), with automatic position memory and display-bounds clamping.
-              - **Zero-Lock Binary Frame Feed (`get_live_camera_frame`)**: Streams compact center-cropped RGBA frames directly from Rust's `CameraCapturer` over Tauri v2 binary IPC—zero Windows webcam device conflicts while recording your full-resolution `.cam.mp4` sidecar, and 100% excluded from raw screen capture (`WDA_EXCLUDEFROMCAPTURE`) so it never double-burns into the screen layer.
-              - Polished the Record Studio stage camera preview with a larger `80×80` live bubble and live status dot.
-            - **Includes all v1.3.6 highlights**:
-              - WebView2 preview handoff & multi-format Rust camera capture, GPU-first WebCodecs hardware export with event-driven `dequeue` backpressure, and drastically reduced idle/capture CPU & RAM usage.
-
-            ### System Requirements
-            - Windows 10 version 1903 (build 18362) or later (x64)
+          tagName: ${{ steps.meta.outputs.tag }}
+          releaseName: 'RecordFlow ${{ steps.meta.outputs.tag }}'
+          releaseBody: ${{ steps.meta.outputs.notes }}
           releaseDraft: false
           prerelease: false
+          # Upload latest.json (version, notes, signed installer URLs) for the in-app updater.
+          includeUpdaterJson: true
+          # The EXE (NSIS) installer is the recommended download, so updates use it by default.
+          updaterJsonPreferNsis: true
