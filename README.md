@@ -108,8 +108,8 @@ Get the latest official release from [GitHub Releases](https://github.com/Waqar-
 
 | Action | Default Shortcut | Behavior |
 | :--- | :---: | :--- |
-| **Start / Stop Recording** | `Alt + Shift + R` | Works globally, even when minimized to the system tray |
-| **Pause / Resume Recording** | `Alt + Shift + P` | Works globally during active recording |
+| **Start / Stop Recording** | `Ctrl + Alt + Shift + R` | Works globally, even when minimized to the system tray |
+| **Pause / Resume Recording** | `Ctrl + Alt + Shift + P` | Works globally during active recording |
 | **Cancel Area Selection** | `Esc` | Exits region picker and restores the workspace |
 | **Play / Pause Preview** | `Space` | Controls timeline playback in Edit Studio |
 
