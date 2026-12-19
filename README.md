@@ -89,6 +89,14 @@ Get the latest official release from [GitHub Releases](https://github.com/Waqar-
 - **8 Dynamic Studio Themes:** Switch live with instant surface updates and persistence across **Obsidian Flame**, **Molten Ember**, **Crimson Noir**, **Burnished Copper**, **Velvet Rosé**, **Royal Amethyst**, **Editorial Ivory**, and **Alabaster Sun**.
 - **Conflict-Free Shortcuts & System Tray:** Automatic hotkey conflict detection with fallback and dismissible alert banners.
 
+### 5. Automatic In-App Updates (v1.4.0+)
+- **Update without reinstalling:** RecordFlow checks GitHub Releases at startup and every 6 hours. When a new version is out, a small pop-up shows what's new, downloads it in the background, and installs it with **Restart & install**.
+- **Signed & verified:** Every update is signed, and the app verifies the signature before installing. Tampered files are rejected.
+- **Never in your way:** Nothing installs during a recording or without your click. **Later** hides a version for 24 hours, and automatic checks can be turned off in **About**. The app offers to save your open Edit Studio project before restarting.
+- **About panel:** Version, update status, **Check for updates**, release notes, source code and issue reporting in one place (top bar **ⓘ** or tray → **Check for Updates**).
+
+> Upgrading from v1.3.7 or earlier? Install v1.4.0 once from [Releases](https://github.com/Waqar-743/RecordFlow/releases/latest). Your settings and recordings are kept. Later versions arrive inside the app.
+
 ---
 
 ## Why RecordFlow?
@@ -138,6 +146,7 @@ Get the latest official release from [GitHub Releases](https://github.com/Waqar-
 | **Video & Audio Encoding** | Windows Media Foundation (hardware-first H.264/AAC) + [WebCodecs](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API) (`mp4-muxer` / `webm-muxer`) |
 | **Audio & Camera Pipelines** | `cpal` (Microphone + Windows WASAPI Loopback) & `nokhwa` (independent `.cam.mp4` thread) |
 | **Interaction Tracking** | Win32 60 Hz cursor & click sampler (`.cursor.json`) |
+| **In-App Updates** | [`tauri-plugin-updater`](https://v2.tauri.app/plugin/updater/): signed `latest.json` on GitHub Releases, signature-verified passive NSIS install ([developer notes](docs/UPDATES.md)) |
 
 ---
 
