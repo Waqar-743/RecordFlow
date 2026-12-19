@@ -36,7 +36,7 @@ export const APP_INFO = {
 } as const;
 
 /** Used only when the native version API is unavailable (browser preview). Keep in sync with tauri.conf.json. */
-export const FALLBACK_APP_VERSION = "1.3.7";
+export const FALLBACK_APP_VERSION = "1.4.0";
 
 /** How long "Later" hides the pop-up for one specific version. */
 export const SNOOZE_MS = 24 * 60 * 60 * 1000;
