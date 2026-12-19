@@ -12,12 +12,14 @@ import {
   FLOATING_CONTROLS_WIDTH,
   FloatingRecordingControls,
 } from "../components/FloatingRecordingControls";
+import { AboutModal } from "../components/AboutModal";
 import { HotkeyModal } from "../components/HotkeyModal";
 import { RecordWorkspace } from "../components/RecordWorkspace";
 import { ScreenRegionPicker, type AreaPickRequest } from "../components/ScreenRegionPicker";
 import { SourcePickerModal } from "../components/SourcePickerModal";
 import { TeleprompterWindow } from "../components/TeleprompterWindow";
 import { TopBar } from "../components/TopBar";
+import { UpdatePrompt } from "../components/UpdatePrompt";
 import {
   createDefaultProject,
   extractWaveformFromUrl,
@@ -25,6 +27,7 @@ import {
 } from "../editor/canvasRenderer";
 import { generateStudioDemoProject } from "../editor/demoGenerator";
 import { useRecording } from "../hooks/useRecording";
+import { useAppUpdates } from "../hooks/useAppUpdates";
 import { useSettings } from "../hooks/useSettings";
 import {
   BrowserCaptureController,
@@ -119,6 +122,8 @@ function resolveFloatingControlsPosition(
 export function StudioApp() {
   const { settings, loading: settingsLoading, error: settingsError, updateSettings } = useSettings();
   const recording = useRecording();
+  const updates = useAppUpdates({ isRecording: recording.status.is_recording });
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
 
   const [workspace, setWorkspace] = useState<WorkspaceMode>("record");
   const [project, setProject] = useState<EditorProject | null>(null);
@@ -760,8 +765,9 @@ export function StudioApp() {
   }, [showAlert]);
 
   // Save project (.rfproj.json)
-  const handleSaveProject = useCallback(async () => {
-    if (!project) return;
+  // Resolves to true only when the file was actually written (false if cancelled or failed).
+  const handleSaveProject = useCallback(async (): Promise<boolean> => {
+    if (!project) return false;
     try {
       const res = await saveProjectToFile(project);
       if (res.saved) {
@@ -771,8 +777,10 @@ export function StudioApp() {
           message: res.path ? `Saved to ${res.path}` : "Project file downloaded.",
         });
       }
+      return res.saved;
     } catch (e) {
       showAlert({ severity: "error", title: "Save failed", message: String(e) });
+      return false;
     }
   }, [project, showAlert]);
 
@@ -867,6 +875,22 @@ export function StudioApp() {
         onOpenProject={() => void handleOpenProject()}
         onSaveProject={() => void handleSaveProject()}
         onOpenShortcuts={() => setIsHotkeyModalOpen(true)}
+        onOpenAbout={() => setIsAboutOpen(true)}
+        update={
+          // Hidden while recording: nothing can be installed then, and the timer needs the space.
+          !recording.status.is_recording &&
+          ["available", "downloading", "ready"].includes(updates.state.phase)
+            ? {
+                phase: updates.state.phase,
+                version: updates.state.version,
+                percent:
+                  updates.state.totalBytes && updates.state.totalBytes > 0
+                    ? Math.min(100, Math.round((updates.state.downloadedBytes / updates.state.totalBytes) * 100))
+                    : null,
+              }
+            : null
+        }
+        onOpenUpdate={updates.openPrompt}
       />
 
       {/* 2. Dismissible Alert Banner */}
@@ -1075,10 +1099,21 @@ export function StudioApp() {
         onClose={() => setIsHotkeyModalOpen(false)}
       />
 
-      {/* 8. Countdown Overlay */}
+      {/* 8. About, version & updates */}
+      <AboutModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} updates={updates} />
+
+      {/* 9. In-app update pop-up (bottom-right, non-blocking) */}
+      <UpdatePrompt
+        updates={updates}
+        isRecording={recording.status.is_recording}
+        hasProject={Boolean(project)}
+        onSaveProject={handleSaveProject}
+      />
+
+      {/* Countdown Overlay */}
       <CountdownOverlay count={activeCountdown} onCancel={cancelCountdown} />
 
-      {/* 9. Browser Fallback Floating Presenter Script Panel & Floating Recording Pill */}
+      {/* 10. Browser Fallback Floating Presenter Script Panel & Floating Recording Pill */}
       {!isTauriApp() && (
         <>
           <TeleprompterWindow
