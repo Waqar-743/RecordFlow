@@ -58,6 +58,18 @@
     "shortDescription": "Screen and Camera Recording App",
     "longDescription": "RecordFlow is a lightweight Windows desktop app for recording your screen with an optional camera overlay and microphone audio.",
     "category": "Utility",
-    "publisher": "RecordFlow"
+    "publisher": "RecordFlow",
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEI2MUZGQkI4M0EzMTY0MjkKUldRcFpERTZ1UHNmdHZFREN1OGhYRjVmaHVRUCtYZWtZVWtKWWkzSHZFeCtZMlRVVFBieTZDMnQK",
+      "endpoints": [
+        "https://github.com/Waqar-743/RecordFlow/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }
