@@ -170,6 +170,16 @@ npm run tauri dev
 npm run tauri -- build
 ```
 
+> Signed update artifacts are enabled, so a local production build needs the updater signing key in
+> `TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Use `npm run tauri dev` for day-to-day work.
+
+### Publishing a Release (with In-App Update)
+1. Bump the version in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`.
+2. Add release notes to `docs/releases/<version>.md`. The first bullets appear in the in-app update pop-up.
+3. Push the tag `v<version>`. GitHub Actions builds, signs and publishes the release and its `latest.json`.
+
+The full guide, including signing-key setup, testing and troubleshooting, is in **[docs/UPDATES.md](docs/UPDATES.md)**.
+
 ---
 
 ## Contributing & Community
