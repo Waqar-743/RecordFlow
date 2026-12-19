@@ -2013,6 +2013,7 @@ kbd {
   box-shadow: var(--shadow-md);
 }
 .bento-card--wide { grid-column: span 3; }
+.bento-card--full { grid-column: 1 / -1; }
 .bento-card__icon {
   width: 44px;
   height: 44px;

@@ -189,6 +189,14 @@
           },
           {
             "@type": "Question",
+            "name": "How do I update RecordFlow to a new version?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "From v1.4.0 on, RecordFlow updates itself. A small in-app pop-up announces each new release; click Download update, then Restart & install. Updates are signed and verified, never install during a recording, and keep your settings and recordings."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "Why is the RecordFlow installer only 2.99 MB?",
             "acceptedAnswer": {
               "@type": "Answer",
@@ -958,6 +966,20 @@
               <span class="chip">System Tray</span>
             </div>
           </article>
+
+          <article class="bento-card bento-card--full" data-reveal>
+            <div class="bento-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16V8M8.5 11.5L12 8l3.5 3.5"/></svg>
+            </div>
+            <h3 class="bento-card__title">Signed One-Click In-App Updates</h3>
+            <p class="bento-card__text">From v1.4.0, RecordFlow checks GitHub Releases in the background and shows a small pop-up when a new version is out. See what's new, download with live progress, and click <strong>Restart &amp; install</strong>. No uninstalling, no re-downloading. Every update is signed and verified before it installs, nothing installs during a recording, and your settings and recordings are kept.</p>
+            <div class="bento-card__chips">
+              <span class="chip">Signature-Verified</span>
+              <span class="chip">Background Download</span>
+              <span class="chip">Never Mid-Recording</span>
+              <span class="chip">About Panel</span>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -1394,6 +1416,14 @@
               <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
             </button>
             <div class="faq-a"><div class="faq-a__inner"><p>Never. RecordFlow is strictly local-first. Capture, project saving, editing, and MP4/WebM export all run 100% offline on your computer — ideal for confidential demos, internal bug reports, and unreleased code.</p></div></div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>How do I update RecordFlow to a new version?</span>
+              <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+            </button>
+            <div class="faq-a"><div class="faq-a__inner"><p>From v1.4.0 on, RecordFlow updates itself. When a new release is published, a small pop-up shows what's new; click <strong>Download update</strong>, then <strong>Restart &amp; install</strong>. Updates are signed and verified before installing, never install during a recording, and keep your settings and recordings. You can also use <strong>About → Check for updates</strong> or the tray menu. On v1.3.7 or earlier, install v1.4.0 once from the download section above. After that, updates arrive inside the app.</p></div></div>
           </div>
 
           <div class="faq-item">
