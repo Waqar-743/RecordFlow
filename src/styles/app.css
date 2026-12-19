@@ -246,3 +246,25 @@ textarea:focus-visible {
   backdrop-filter: blur(12px);
   z-index: 30;
 }
+
+/* Indeterminate progress (update checks / install hand-off) */
+@keyframes rf-indeterminate {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+.rf-indeterminate {
+  animation: rf-indeterminate 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-indeterminate {
+    animation: none;
+    width: 100% !important;
+    opacity: 0.5;
+  }
+}
