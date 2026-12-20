@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>RecordFlow v1.4.0 — Free Windows Screen Recorder &amp; Post-Recording Auto-Zoom Studio</title>
-  <meta name="description" content="RecordFlow is a 100% free, open-source, privacy-first Windows screen recorder and post-recording studio (3.6 MB). Invisible capture (WDA_EXCLUDEFROMCAPTURE), 60 Hz auto-zoom, independent webcam overlay, teleprompter, and 4K 60fps local MP4/WebM export." />
+  <title>RecordFlow – Free Windows Screen Recorder with Auto-Zoom</title>
+  <meta name="description" content="Record your screen, webcam and audio on Windows. Add auto-zoom, trim clips and export up to 4K locally with RecordFlow, free and open source with no watermark." />
   <meta name="keywords" content="Windows screen recorder, free screen recorder no watermark, Screen Studio alternative Windows, auto zoom screen recorder, open source screen recorder, Tauri Rust screen recorder, webcam overlay recorder, local 4K screen recorder, WDA_EXCLUDEFROMCAPTURE, RecordFlow, Waqar Ahmed" />
   <meta name="author" content="Waqar Ahmed" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -38,7 +38,8 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
 
   <link rel="stylesheet" href="assets/css/styles.css" />
 
@@ -64,12 +65,7 @@
         "url": "https://waqarahmed.live/",
         "jobTitle": "Full Stack & Desktop Software Developer",
         "sameAs": [
-          "https://waqarahmed.live/",
-          "https://github.com/Waqar-743",
-          "https://waqar-743.github.io/RecordFlow/",
-          "https://waqar-743.github.io/SnapNote/",
-          "https://github.com/Waqar-743/Syslume",
-          "https://audit-ai-fawn.vercel.app"
+          "https://github.com/Waqar-743"
         ]
       },
       {
@@ -85,19 +81,18 @@
         "storageRequirements": "250 MB free disk space",
         "softwareVersion": "1.4.0",
         "datePublished": "2025-07-05",
-        "dateModified": "2026-11-22",
+        "dateModified": "2026-12-20T00:20:37+05:00",
         "fileSize": "3.62MB",
         "url": "https://waqar-743.github.io/RecordFlow/",
-        "downloadUrl": "https://github.com/Waqar-743/RecordFlow/releases/latest",
+        "downloadUrl": "https://github.com/Waqar-743/RecordFlow/releases/download/v1.4.0/RecordFlow_1.4.0_x64-setup.exe",
         "installUrl": "https://github.com/Waqar-743/RecordFlow/releases/latest",
         "releaseNotes": "https://github.com/Waqar-743/RecordFlow/releases/tag/v1.4.0",
-        "codeRepository": "https://github.com/Waqar-743/RecordFlow",
         "image": "https://waqar-743.github.io/RecordFlow/assets/img/og-cover.png",
         "screenshot": "https://waqar-743.github.io/RecordFlow/assets/img/og-cover.png",
         "author": { "@id": "https://waqarahmed.live/#person" },
         "offers": {
           "@type": "Offer",
-          "price": "0",
+          "price": 0,
           "priceCurrency": "USD",
           "availability": "https://schema.org/InStock"
         },
@@ -112,6 +107,12 @@
           "Invisible always-on-top Presenter Script Teleprompter",
           "8 dynamic studio themes with persistent settings"
         ]
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "RecordFlow source code",
+        "codeRepository": "https://github.com/Waqar-743/RecordFlow",
+        "targetProduct": { "@id": "https://waqar-743.github.io/RecordFlow/#software" }
       },
       {
         "@type": "HowTo",
@@ -149,42 +150,42 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Is RecordFlow completely free with no watermarks or time limits?",
+            "name": "Is RecordFlow really 100% free with no watermarks or time limits?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. RecordFlow is 100% free and open source on GitHub with no accounts, no subscriptions, no watermarks, and no recording duration limits."
+              "text": "Yes. RecordFlow is completely free and open source on GitHub. There are no accounts, no paywalled resolutions, no watermarks, and no recording duration caps — export full 4K 60fps MP4 or WebM videos as long as your drive has space."
             }
           },
           {
             "@type": "Question",
-            "name": "How does RecordFlow stay invisible in screen recordings?",
+            "name": "How does RecordFlow stay invisible in my recordings?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "RecordFlow uses the native Windows display affinity flag WDA_EXCLUDEFROMCAPTURE alongside the Windows Graphics Capture API, so both the main RecordFlow window and the Presenter Script Teleprompter never appear in your captured footage."
+              "text": "RecordFlow sets the native Windows window display affinity flag WDA_EXCLUDEFROMCAPTURE on both its main workspace and its always-on-top Presenter Script Teleprompter. Windows Graphics Capture skips excluded windows automatically, leaving your recording completely clean."
             }
           },
           {
             "@type": "Question",
-            "name": "Does RecordFlow record system audio and microphone together?",
+            "name": "Does RecordFlow record Windows system audio and my microphone together?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. RecordFlow v1.4.0 captures both microphone input (with a live Web Audio VU meter) and Windows WASAPI system audio loopback, letting you mix mic, system, and master levels with fade-in and fade-out in the post-recording Edit Studio."
+              "text": "Yes! RecordFlow v1.4.0 captures both microphone input (with device selection and a live Web Audio VU meter) and Windows WASAPI system audio loopback. In the Edit Studio, you can balance mic, system, and master volume with smooth fade-in and fade-out."
             }
           },
           {
             "@type": "Question",
-            "name": "Can I edit or move my webcam after recording?",
+            "name": "Can I reposition, resize, or hide my webcam after I finish recording?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Your webcam is recorded to an independent synchronized track (.cam.mp4), so after recording you can drag it anywhere on the canvas, snap to corners, change between circle/rounded/square shapes, mirror it, resize it, or hide it completely."
+              "text": "Yes. Your webcam is recorded as an independent synchronized track (.cam.mp4) rather than burned into your screen capture. After stopping, drag it anywhere on the canvas, snap to corners, adjust scale, switch between Circle / Rounded / Square shapes, mirror horizontally, or toggle it off."
             }
           },
           {
             "@type": "Question",
-            "name": "Are my videos uploaded to any cloud server?",
+            "name": "Is anything uploaded to the cloud?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Never. RecordFlow is 100% offline and privacy-first. Capture, editing, and MP4/WebM rendering run entirely on your local Windows hardware."
+              "text": "Never. RecordFlow is strictly local-first. Capture, project saving, editing, and MP4/WebM export all run 100% offline on your computer — ideal for confidential demos, internal bug reports, and unreleased code."
             }
           },
           {
@@ -192,15 +193,15 @@
             "name": "How do I update RecordFlow to a new version?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "From v1.4.0 on, RecordFlow updates itself. A small in-app pop-up announces each new release; click Download update, then Restart & install. Updates are signed and verified, never install during a recording, and keep your settings and recordings."
+              "text": "From v1.4.0 on, RecordFlow updates itself. When a new release is published, a small pop-up shows what's new; click Download update, then Restart & install. Updates are signed and verified before installing, never install during a recording, and keep your settings and recordings. You can also use About → Check for updates or the tray menu. On v1.3.7 or earlier, install v1.4.0 once from the download section above. After that, updates arrive inside the app."
             }
           },
           {
             "@type": "Question",
-            "name": "Why is the RecordFlow installer only 3.6 MB?",
+            "name": "Why Windows only? What about macOS or Linux?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Unlike Electron apps that bundle an entire Chromium browser, RecordFlow is built with Tauri v2, Rust, Windows Graphics Capture, and Windows Media Foundation — producing a tiny, fast native executable."
+              "text": "RecordFlow is purpose-built for Windows 10 (v1903+) and Windows 11 using native Windows Graphics Capture, Media Foundation, Win32 60 Hz cursor hooks, and WASAPI loopback. Focusing natively on Windows keeps the installer at 3.6 MB with rock-solid frame accuracy."
             }
           }
         ]
@@ -215,8 +216,8 @@
   <!-- ============ NAVIGATION ============ -->
   <header class="nav-wrap">
     <nav class="nav" aria-label="Primary navigation">
-      <a class="nav__brand" href="#top" aria-label="RecordFlow home">
-        <img class="nav__logo" src="assets/img/recordflow-icon.png" alt="RecordFlow logo" width="30" height="30" />
+      <a class="nav__brand" href="#top">
+        <img class="nav__logo" src="assets/img/recordflow-96.png" alt="" width="30" height="30" />
         <span>RecordFlow</span>
         <span class="nav__version" data-latest-version>v1.4.0</span>
       </a>
@@ -233,8 +234,9 @@
       <div class="nav__actions">
         <!-- Live Theme Switcher matching RecordFlow's built-in multi-theme engine -->
         <div class="theme-menu" id="theme-menu">
-          <button class="theme-btn" type="button" id="theme-toggle-btn" aria-haspopup="true" aria-expanded="false" aria-label="Switch studio theme">
+          <button class="theme-btn" type="button" id="theme-toggle-btn" aria-haspopup="true" aria-expanded="false">
             <span class="theme-btn__swatch" aria-hidden="true"></span>
+            <span class="sr-only">Switch studio theme, current theme </span>
             <span class="theme-btn__label" id="current-theme-label">Ivory</span>
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
@@ -267,9 +269,9 @@
           </div>
         </div>
 
-        <a class="nav__gh" href="https://github.com/Waqar-743/RecordFlow" target="_blank" rel="noopener" aria-label="View RecordFlow source on GitHub">
+        <a class="nav__gh" href="https://github.com/Waqar-743/RecordFlow" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.03 10.03 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
-          <span data-gh-stars>Star</span>
+          <span data-gh-stars>Star</span><span class="sr-only"> RecordFlow on GitHub</span>
         </a>
 
         <a class="btn btn--primary btn--sm nav__dl" href="https://github.com/Waqar-743/RecordFlow/releases/latest" target="_blank" rel="noopener" data-dl-release>
@@ -363,7 +365,7 @@
           <div class="studio" id="interactive-studio">
             <div class="studio__topbar">
               <div class="studio__brand">
-                <img src="assets/img/recordflow-icon.png" alt="" width="22" height="22" aria-hidden="true" />
+                <img src="assets/img/recordflow-96.png" alt="" width="22" height="22" aria-hidden="true" />
                 <span>RecordFlow Studio</span>
               </div>
 
@@ -1445,7 +1447,7 @@
       <div class="footer__grid">
         <div>
           <a class="footer__brand" href="#top">
-            <img src="assets/img/recordflow-icon.png" alt="RecordFlow icon" width="34" height="34" />
+            <img src="assets/img/recordflow-96.png" alt="" width="34" height="34" loading="lazy" decoding="async" />
             <span>RecordFlow</span>
           </a>
           <p class="footer__desc">
