@@ -145,7 +145,7 @@ Get the latest official release from [GitHub Releases](https://github.com/Waqar-
 | Layer | Technologies |
 | :--- | :--- |
 | **Desktop Core** | [Tauri v2](https://v2.tauri.app/) & [Rust](https://www.rust-lang.org/) (System Tray, Global Shortcuts, FS & Native Dialogs) |
-| **Frontend & Studio UI** | React 19, TypeScript, Vite 7, Tailwind CSS, HTML5 Canvas2D |
+| **Frontend & Studio UI** | React 19, TypeScript, Vite 7, Tailwind CSS 3.4, HTML5 Canvas2D. Studio styles and fonts are bundled for offline use. |
 | **Screen & Window Capture** | [Windows Graphics Capture API](https://learn.microsoft.com/en-us/windows/uwp/audio-video-camera/screen-capture) (`windows-capture`) + GDI `PrintWindow` thumbnails |
 | **Video & Audio Encoding** | Windows Media Foundation (hardware-first H.264/AAC) + [WebCodecs](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API) (`mp4-muxer` / `webm-muxer`) |
 | **Audio & Camera Pipelines** | `cpal` (Microphone + Windows WASAPI Loopback) & `nokhwa` (independent `.cam.mp4` thread) |
