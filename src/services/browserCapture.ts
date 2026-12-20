@@ -41,6 +41,8 @@ export class BrowserCaptureController {
   private samples: CursorSample[] = [];
   private clicks: CursorClick[] = [];
   private pointerCleanup: (() => void) | null = null;
+  private cursorBaked = true;
+  private cleanCursor = false;
   private width = 1280;
   private height = 720;
 
@@ -58,7 +60,8 @@ export class BrowserCaptureController {
         screenStream = await navigator.mediaDevices.getDisplayMedia({
           video: {
             frameRate: { ideal: settings.fps || 30 },
-          },
+            cursor: settings.capture_cursor ? "always" : "never",
+          } as MediaTrackConstraints,
           audio: settings.system_audio_enabled,
         });
       }
@@ -121,6 +124,10 @@ export class BrowserCaptureController {
 
     const vTrack = screenStream.getVideoTracks()[0];
     const vSettings = vTrack?.getSettings?.();
+    // Browsers can ignore the constraint. Only draw over known cursor-free video.
+    const cursor = (vSettings as MediaTrackSettings & { cursor?: string })?.cursor;
+    this.cursorBaked = this.fallbackRaf === null && cursor !== "never";
+    this.cleanCursor = !this.cursorBaked && (settings.clean_cursor || settings.capture_cursor);
     this.width = vSettings?.width ?? 1280;
     this.height = vSettings?.height ?? 720;
     this.streams.push(screenStream);
@@ -271,6 +278,8 @@ export class BrowserCaptureController {
       height: this.height,
       cursorTrack: {
         version: 1,
+        cursor_baked: this.cursorBaked,
+        clean_cursor: this.cleanCursor,
         width: this.width,
         height: this.height,
         samples: this.samples,
