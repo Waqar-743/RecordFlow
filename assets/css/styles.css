@@ -2599,7 +2599,7 @@ kbd {
   font-size: 12px;
   color: var(--text-3);
 }
-.footer__bottom a { color: var(--text-2); }
+.footer__bottom a { color: var(--text-2); text-decoration: underline; }
 .footer__bottom a:hover { color: var(--accent); }
 
 /* ============ EXPORT MODAL SIMULATOR ============ */
