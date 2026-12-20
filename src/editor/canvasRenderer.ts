@@ -497,7 +497,7 @@ export function renderCompositionFrame(
   }
 
   // Draw Cursor & Click Ripples (from CursorTrackData)
-  if (project.cursor.enabled && project.cursorTrack) {
+  if (project.cursor.enabled && project.cursorTrack?.cursor_baked === false) {
     drawCursorOverlay(ctx, project, geom, time);
   }
 
@@ -828,7 +828,11 @@ export function createDefaultProject(params: {
       opacity: 1,
     },
     cursor: {
-      enabled: Boolean(params.cursorTrack && params.cursorTrack.samples.length > 0),
+      enabled: Boolean(
+        params.cursorTrack?.cursor_baked === false &&
+        params.cursorTrack.clean_cursor &&
+        params.cursorTrack.samples.length > 0,
+      ),
       scale: 1.15,
       clickRipple: true,
       rippleColor: "#ff6b4a",
