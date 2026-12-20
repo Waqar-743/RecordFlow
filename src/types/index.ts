@@ -135,7 +135,12 @@ export type CameraSnapPreset =
 
 export type InspectorTab = "canvas" | "zoom" | "cursor" | "audio" | "camera" | "blur";
 
+export type CursorShape =
+  | "arrow" | "text" | "hand" | "move" | "we" | "ns" | "nwse" | "nesw"
+  | "wait" | "busy" | "cross" | "no" | "hidden";
+
 export interface CursorSample {
+  s?: CursorShape;
   t: number;
   x: number;
   y: number;
