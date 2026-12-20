@@ -6,7 +6,7 @@
   <h1>RecordFlow</h1>
 
   <p>
-    <strong>A 100% free, open-source, privacy-first Windows screen recorder &amp; post-recording auto-zoom studio.</strong><br />
+    <strong>RecordFlow is a free Windows screen recorder with auto-zoom, webcam overlays and local video editing. It’s open source and adds no watermark.</strong><br />
     Invisible to Windows capture (<code>WDA_EXCLUDEFROMCAPTURE</code>) · 60 Hz click tracking · Independent webcam layer · 4K 60fps local export — in a <strong>3.6 MB</strong> native Rust &amp; Tauri v2 app.
   </p>
 
