@@ -323,10 +323,13 @@ impl GraphicsCaptureApi {
             }
         }))?;
 
-        // A cursor-free recording must never silently include the system cursor.
+        // Showing the cursor stays best-effort so older Windows builds never fail capture,
+        // but a cursor-free recording must never silently include the system cursor.
         match cursor_capture_settings {
             CursorCaptureSettings::Default => (),
-            CursorCaptureSettings::WithCursor => session.SetIsCursorCaptureEnabled(true)?,
+            CursorCaptureSettings::WithCursor => {
+                let _ = session.SetIsCursorCaptureEnabled(true);
+            }
             CursorCaptureSettings::WithoutCursor => session.SetIsCursorCaptureEnabled(false)?,
         }
 
