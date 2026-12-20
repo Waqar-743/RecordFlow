@@ -149,42 +149,42 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Is RecordFlow completely free with no watermarks or time limits?",
+            "name": "Is RecordFlow really 100% free with no watermarks or time limits?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. RecordFlow is 100% free and open source on GitHub with no accounts, no subscriptions, no watermarks, and no recording duration limits."
+              "text": "Yes. RecordFlow is completely free and open source on GitHub. There are no accounts, no paywalled resolutions, no watermarks, and no recording duration caps — export full 4K 60fps MP4 or WebM videos as long as your drive has space."
             }
           },
           {
             "@type": "Question",
-            "name": "How does RecordFlow stay invisible in screen recordings?",
+            "name": "How does RecordFlow stay invisible in my recordings?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "RecordFlow uses the native Windows display affinity flag WDA_EXCLUDEFROMCAPTURE alongside the Windows Graphics Capture API, so both the main RecordFlow window and the Presenter Script Teleprompter never appear in your captured footage."
+              "text": "RecordFlow sets the native Windows window display affinity flag WDA_EXCLUDEFROMCAPTURE on both its main workspace and its always-on-top Presenter Script Teleprompter. Windows Graphics Capture skips excluded windows automatically, leaving your recording completely clean."
             }
           },
           {
             "@type": "Question",
-            "name": "Does RecordFlow record system audio and microphone together?",
+            "name": "Does RecordFlow record Windows system audio and my microphone together?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. RecordFlow v1.4.0 captures both microphone input (with a live Web Audio VU meter) and Windows WASAPI system audio loopback, letting you mix mic, system, and master levels with fade-in and fade-out in the post-recording Edit Studio."
+              "text": "Yes! RecordFlow v1.4.0 captures both microphone input (with device selection and a live Web Audio VU meter) and Windows WASAPI system audio loopback. In the Edit Studio, you can balance mic, system, and master volume with smooth fade-in and fade-out."
             }
           },
           {
             "@type": "Question",
-            "name": "Can I edit or move my webcam after recording?",
+            "name": "Can I reposition, resize, or hide my webcam after I finish recording?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Your webcam is recorded to an independent synchronized track (.cam.mp4), so after recording you can drag it anywhere on the canvas, snap to corners, change between circle/rounded/square shapes, mirror it, resize it, or hide it completely."
+              "text": "Yes. Your webcam is recorded as an independent synchronized track (.cam.mp4) rather than burned into your screen capture. After stopping, drag it anywhere on the canvas, snap to corners, adjust scale, switch between Circle / Rounded / Square shapes, mirror horizontally, or toggle it off."
             }
           },
           {
             "@type": "Question",
-            "name": "Are my videos uploaded to any cloud server?",
+            "name": "Is anything uploaded to the cloud?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Never. RecordFlow is 100% offline and privacy-first. Capture, editing, and MP4/WebM rendering run entirely on your local Windows hardware."
+              "text": "Never. RecordFlow is strictly local-first. Capture, project saving, editing, and MP4/WebM export all run 100% offline on your computer — ideal for confidential demos, internal bug reports, and unreleased code."
             }
           },
           {
@@ -192,15 +192,15 @@
             "name": "How do I update RecordFlow to a new version?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "From v1.4.0 on, RecordFlow updates itself. A small in-app pop-up announces each new release; click Download update, then Restart & install. Updates are signed and verified, never install during a recording, and keep your settings and recordings."
+              "text": "From v1.4.0 on, RecordFlow updates itself. When a new release is published, a small pop-up shows what's new; click Download update, then Restart & install. Updates are signed and verified before installing, never install during a recording, and keep your settings and recordings. You can also use About → Check for updates or the tray menu. On v1.3.7 or earlier, install v1.4.0 once from the download section above. After that, updates arrive inside the app."
             }
           },
           {
             "@type": "Question",
-            "name": "Why is the RecordFlow installer only 3.6 MB?",
+            "name": "Why Windows only? What about macOS or Linux?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Unlike Electron apps that bundle an entire Chromium browser, RecordFlow is built with Tauri v2, Rust, Windows Graphics Capture, and Windows Media Foundation — producing a tiny, fast native executable."
+              "text": "RecordFlow is purpose-built for Windows 10 (v1903+) and Windows 11 using native Windows Graphics Capture, Media Foundation, Win32 60 Hz cursor hooks, and WASAPI loopback. Focusing natively on Windows keeps the installer at 3.6 MB with rock-solid frame accuracy."
             }
           }
         ]
