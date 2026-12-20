@@ -41,6 +41,9 @@ pub struct CursorClick {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CursorTrack {
     pub version: u32,
+    /// Absent on recordings made before cursor modes were stored.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cursor_baked: Option<bool>,
     pub width: u32,
     pub height: u32,
     pub samples: Vec<CursorSample>,
@@ -238,6 +241,7 @@ fn run_sampler(
 ) -> CursorTrack {
     let mut track = CursorTrack {
         version: 1,
+        cursor_baked: None,
         width,
         height,
         samples: Vec::with_capacity(4096),

@@ -148,6 +148,7 @@ export interface CursorClick {
 }
 
 export interface CursorTrackData {
+  cursor_baked?: boolean;
   version: number;
   width: number;
   height: number;
