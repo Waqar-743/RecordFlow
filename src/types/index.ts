@@ -96,6 +96,7 @@ export interface RecordingSettings {
   fps: number;
   bitrate: number;
   capture_cursor: boolean;
+  clean_cursor: boolean;
   selected_display: number;
   selected_window: string | null;
   capture_region: CaptureRegion | null;
@@ -149,6 +150,7 @@ export interface CursorClick {
 
 export interface CursorTrackData {
   cursor_baked?: boolean;
+  clean_cursor?: boolean;
   version: number;
   width: number;
   height: number;

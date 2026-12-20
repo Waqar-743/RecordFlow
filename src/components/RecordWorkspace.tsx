@@ -448,7 +448,11 @@ export function RecordWorkspace({
                 </span>
               </div>
               <p className="mt-1 text-xs" style={{ color: "var(--text-2)" }}>
-                Cursor movements and clicks are tracked automatically for smooth post-recording zoom and studio polish.
+                {settings.capture_cursor
+                  ? "The Windows pointer is recorded in the video. Clicks are tracked for auto-zoom."
+                  : settings.clean_cursor
+                    ? "The raw video has no pointer. Edit Studio draws an editable cursor from the tracking file."
+                    : "The pointer stays hidden. Clicks are still tracked for auto-zoom."}
               </p>
             </div>
 
@@ -504,23 +508,24 @@ export function RecordWorkspace({
 
                 <span style={{ color: "var(--border-strong)" }}>|</span>
 
-                <button
-                  type="button"
+                <PointerIcon className="h-3 w-3" />
+                <select
+                  aria-label="Cursor capture mode"
                   disabled={isRecording}
-                  onClick={() =>
-                    void onUpdateSettings({ capture_cursor: !settings.capture_cursor })
+                  value={settings.capture_cursor ? "system" : settings.clean_cursor ? "clean" : "off"}
+                  onChange={(e) =>
+                    void onUpdateSettings({
+                      capture_cursor: e.target.value === "system",
+                      clean_cursor: e.target.value === "clean",
+                    })
                   }
-                  title="Toggle cursor visibility in screen capture"
-                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-colors"
-                  style={
-                    settings.capture_cursor
-                      ? { background: "var(--accent-soft)", color: "var(--accent)" }
-                      : { color: "var(--text-3)" }
-                  }
+                  className="bg-transparent text-[11px] font-medium outline-none cursor-pointer"
+                  style={{ color: "var(--text)" }}
                 >
-                  <PointerIcon className="h-3 w-3" />
-                  <span>Cursor</span>
-                </button>
+                  <option value="system" style={{ background: "var(--surface)" }}>System cursor</option>
+                  <option value="clean" style={{ background: "var(--surface)" }}>Clean cursor</option>
+                  <option value="off" style={{ background: "var(--surface)" }}>Cursor off</option>
+                </select>
               </div>
 
               {/* Segmented Capture-Mode Switcher */}

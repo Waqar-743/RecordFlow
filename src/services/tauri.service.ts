@@ -33,6 +33,7 @@ let mockSettings: RecordingSettings = {
   fps: 60,
   bitrate: 8000,
   capture_cursor: true,
+  clean_cursor: false,
   selected_display: 0,
   selected_window: null,
   capture_region: null,

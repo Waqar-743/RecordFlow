@@ -44,6 +44,8 @@ pub struct CursorTrack {
     /// Absent on recordings made before cursor modes were stored.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor_baked: Option<bool>,
+    #[serde(default)]
+    pub clean_cursor: bool,
     pub width: u32,
     pub height: u32,
     pub samples: Vec<CursorSample>,
@@ -242,6 +244,7 @@ fn run_sampler(
     let mut track = CursorTrack {
         version: 1,
         cursor_baked: None,
+        clean_cursor: false,
         width,
         height,
         samples: Vec::with_capacity(4096),
