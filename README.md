@@ -187,7 +187,7 @@ The full guide, including signing-key setup, testing and troubleshooting, is in 
 
 ## Contributing & Community
 
-Contributions, bug reports, and feature ideas are welcome!
+RecordFlow is available under the [MIT License](LICENSE). See the [contribution guide](CONTRIBUTING.md) for setup and checks.
 
 - **Website & Interactive Demo:** [https://waqar-743.github.io/RecordFlow/](https://waqar-743.github.io/RecordFlow/)
 - **Report a Bug / Request a Feature:** [GitHub Issues](https://github.com/Waqar-743/RecordFlow/issues)
