@@ -210,8 +210,8 @@
   <!-- ============ NAVIGATION ============ -->
   <header class="nav-wrap">
     <nav class="nav" aria-label="Primary navigation">
-      <a class="nav__brand" href="#top" aria-label="RecordFlow home">
-        <img class="nav__logo" src="assets/img/recordflow-icon.png" alt="RecordFlow logo" width="30" height="30" />
+      <a class="nav__brand" href="#top">
+        <img class="nav__logo" src="assets/img/recordflow-icon.png" alt="" width="30" height="30" />
         <span>RecordFlow</span>
         <span class="nav__version" data-latest-version>v1.4.0</span>
       </a>
@@ -228,8 +228,9 @@
       <div class="nav__actions">
         <!-- Live Theme Switcher matching RecordFlow's built-in multi-theme engine -->
         <div class="theme-menu" id="theme-menu">
-          <button class="theme-btn" type="button" id="theme-toggle-btn" aria-haspopup="true" aria-expanded="false" aria-label="Switch studio theme">
+          <button class="theme-btn" type="button" id="theme-toggle-btn" aria-haspopup="true" aria-expanded="false">
             <span class="theme-btn__swatch" aria-hidden="true"></span>
+            <span class="sr-only">Switch studio theme, current theme </span>
             <span class="theme-btn__label" id="current-theme-label">Ivory</span>
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
@@ -262,9 +263,9 @@
           </div>
         </div>
 
-        <a class="nav__gh" href="https://github.com/Waqar-743/RecordFlow" target="_blank" rel="noopener" aria-label="View RecordFlow source on GitHub">
+        <a class="nav__gh" href="https://github.com/Waqar-743/RecordFlow" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.03 10.03 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
-          <span data-gh-stars>Star</span>
+          <span data-gh-stars>Star</span><span class="sr-only"> RecordFlow on GitHub</span>
         </a>
 
         <a class="btn btn--primary btn--sm nav__dl" href="https://github.com/Waqar-743/RecordFlow/releases/latest" target="_blank" rel="noopener" data-dl-release>
