@@ -748,7 +748,32 @@ export function EditorInspector({
         )}
 
         {/* ======================== CURSOR TAB ======================== */}
-        {activeTab === "cursor" && (
+        {activeTab === "cursor" && project.cursorTrack?.cursor_baked === true && (
+          <p className="text-xs" style={{ color: "var(--text-2)" }}>
+            The pointer is part of the video. Choose Clean cursor before recording to edit it here.
+            Clicks are still available for auto-zoom.
+          </p>
+        )}
+
+        {activeTab === "cursor" && project.cursorTrack && project.cursorTrack.cursor_baked == null && (
+          <div className="space-y-3 text-xs">
+            <p>This older recording has no cursor setting. Check the video before adding a pointer.</p>
+            <button
+              type="button"
+              className="rounded-lg px-3 py-2"
+              style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
+              onClick={() => onChange((p) => ({
+                ...p,
+                cursorTrack: p.cursorTrack && { ...p.cursorTrack, cursor_baked: false },
+                cursor: { ...p.cursor, enabled: true },
+              }))}
+            >
+              My video has no pointer — add one
+            </button>
+          </div>
+        )}
+
+        {activeTab === "cursor" && (!project.cursorTrack || project.cursorTrack.cursor_baked === false) && (
           <div className="space-y-4">
             <div
               className="flex items-center justify-between rounded-xl p-3"
@@ -765,6 +790,7 @@ export function EditorInspector({
                 </div>
               </div>
               <ToggleSwitch
+                disabled={!project.cursorTrack?.samples.length}
                 checked={project.cursor.enabled}
                 onChange={(enabled) => onChange((p) => ({ ...p, cursor: { ...p.cursor, enabled } }))}
                 label="Toggle studio cursor overlay"

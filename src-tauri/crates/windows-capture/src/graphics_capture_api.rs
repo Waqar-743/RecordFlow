@@ -323,20 +323,14 @@ impl GraphicsCaptureApi {
             }
         }))?;
 
-        // Apply optional session properties on a best-effort basis so older Windows 10/11
-        // builds that lack `IsBorderRequired` or `IsCursorCaptureEnabled` never fail capture.
-        if cursor_capture_settings != CursorCaptureSettings::Default
-            && Self::is_cursor_settings_supported().unwrap_or(false)
-        {
-            match cursor_capture_settings {
-                CursorCaptureSettings::Default => (),
-                CursorCaptureSettings::WithCursor => {
-                    let _ = session.SetIsCursorCaptureEnabled(true);
-                }
-                CursorCaptureSettings::WithoutCursor => {
-                    let _ = session.SetIsCursorCaptureEnabled(false);
-                }
-            };
+        // Showing the cursor stays best-effort so older Windows builds never fail capture,
+        // but a cursor-free recording must never silently include the system cursor.
+        match cursor_capture_settings {
+            CursorCaptureSettings::Default => (),
+            CursorCaptureSettings::WithCursor => {
+                let _ = session.SetIsCursorCaptureEnabled(true);
+            }
+            CursorCaptureSettings::WithoutCursor => session.SetIsCursorCaptureEnabled(false)?,
         }
 
         if draw_border_settings != DrawBorderSettings::Default

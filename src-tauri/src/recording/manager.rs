@@ -609,7 +609,9 @@ impl RecordingManager {
                 }
                 eprintln!("RecordFlow: Finalizing video encoder...");
                 encoder.finalize()?;
-                if let Some(track) = cursor_track {
+                if let Some(mut track) = cursor_track {
+                    track.cursor_baked = Some(settings.capture_cursor);
+                    track.clean_cursor = !settings.capture_cursor && settings.clean_cursor;
                     track.write_next_to(&output_path_for_thread);
                 }
                 if target_closed {

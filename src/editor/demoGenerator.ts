@@ -270,6 +270,8 @@ export async function generateStudioDemoProject(durationSec = 6): Promise<Editor
   const scaleT = actualDuration / durationSec;
   const cursorTrack: CursorTrackData = {
     version: 1,
+    cursor_baked: false,
+    clean_cursor: true,
     width,
     height,
     samples: samples.map((s) => ({ ...s, t: s.t * scaleT })),

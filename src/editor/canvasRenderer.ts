@@ -4,6 +4,7 @@ import type {
   BlurRegion,
   CameraOverlayConfig,
   CameraSnapPreset,
+  CursorSample,
   CursorTrackData,
   EditorProject,
   ZoomIntensityPreset,
@@ -305,12 +306,12 @@ export function sampleCursorAtTime(
   track: CursorTrackData | null,
   time: number,
   smooth: boolean,
-): { x: number; y: number } | null {
+): Omit<CursorSample, "t"> | null {
   if (!track || track.samples.length === 0) return null;
   const samples = track.samples;
-  if (time <= samples[0].t) return { x: samples[0].x, y: samples[0].y };
+  if (time <= samples[0].t) return samples[0];
   const last = samples[samples.length - 1];
-  if (time >= last.t) return { x: last.x, y: last.y };
+  if (time >= last.t) return last;
 
   let lo = 0;
   let hi = samples.length - 1;
@@ -328,6 +329,7 @@ export function sampleCursorAtTime(
     f = f * f * (3 - 2 * f);
   }
   return {
+    s: a.s, // Shapes change at sample boundaries, independently of motion easing.
     x: a.x + (b.x - a.x) * f,
     y: a.y + (b.y - a.y) * f,
   };
@@ -497,7 +499,7 @@ export function renderCompositionFrame(
   }
 
   // Draw Cursor & Click Ripples (from CursorTrackData)
-  if (project.cursor.enabled && project.cursorTrack) {
+  if (project.cursor.enabled && project.cursorTrack?.cursor_baked === false) {
     drawCursorOverlay(ctx, project, geom, time);
   }
 
@@ -642,7 +644,7 @@ function drawCursorOverlay(
   }
 
   const pos = sampleCursorAtTime(track, time, project.cursor.smoothMotion);
-  if (!pos || pos.x < -0.05 || pos.x > 1.05 || pos.y < -0.05 || pos.y > 1.05) return;
+  if (!pos || pos.s === "hidden" || pos.x < -0.05 || pos.x > 1.05 || pos.y < -0.05 || pos.y > 1.05) return;
 
   const cx = geom.frameX + pos.x * geom.frameW;
   const cy = geom.frameY + pos.y * geom.frameH;
@@ -661,26 +663,72 @@ function drawCursorOverlay(
     ctx.restore();
   }
 
-  // Crisp studio pointer arrow
   ctx.save();
   ctx.translate(cx, cy);
-
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(0, sz * 1.05);
-  ctx.lineTo(sz * 0.28, sz * 0.78);
-  ctx.lineTo(sz * 0.48, sz * 1.18);
-  ctx.lineTo(sz * 0.65, sz * 1.09);
-  ctx.lineTo(sz * 0.45, sz * 0.7);
-  ctx.lineTo(sz * 0.82, sz * 0.68);
-  ctx.closePath();
-
-  ctx.fillStyle = "#ffffff";
-  ctx.fill();
-  ctx.lineWidth = Math.max(1.2, 1.8 * scaleFactor);
-  ctx.strokeStyle = "#161111";
-  ctx.stroke();
+  ctx.scale(sz / 20, sz / 20);
+  drawPointer(ctx, pos.s, time);
   ctx.restore();
+}
+
+// Paths use a 20-unit grid with the actual cursor hotspot at the origin.
+function drawPointer(ctx: CanvasRenderingContext2D, shape: CursorSample["s"], time: number) {
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.fillStyle = "#fff";
+  ctx.strokeStyle = "#161111";
+  ctx.lineWidth = 1.6;
+
+  const outline = (path: string) => {
+    const p = new Path2D(path);
+    ctx.fill(p);
+    ctx.stroke(p);
+  };
+  const line = (path: string, color = "#161111") => {
+    const p = new Path2D(path);
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 4.5;
+    ctx.stroke(p);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke(p);
+  };
+
+  switch (shape) {
+    case "text":
+      line("M-4 -10 Q0 -10 0 -8 Q0 -10 4 -10 M0 -8 V8 M-4 10 Q0 10 0 8 Q0 10 4 10");
+      return;
+    case "hand":
+      outline("M-2 10 V2 A2 2 0 0 1 2 2 V8 Q4 6 6 9 Q9 7 10 10 Q14 9 14 13 L13 19 L11 23 H1 L-7 13 Q-8 9 -5 10 L-2 13 Z");
+      return;
+    case "move":
+      outline("M0 -12 L5 -6 H2 V-2 H6 V-5 L12 0 L6 5 V2 H2 V6 H5 L0 12 L-5 6 H-2 V2 H-6 V5 L-12 0 L-6 -5 V-2 H-2 V-6 H-5 Z");
+      return;
+    case "we":
+    case "ns":
+    case "nwse":
+    case "nesw":
+      ctx.rotate(({ we: 0, ns: 2, nwse: 1, nesw: -1 }[shape] * Math.PI) / 4);
+      outline("M-12 0 L-5 -6 V-2 H5 V-6 L12 0 L5 6 V2 H-5 V6 Z");
+      return;
+    case "cross":
+      line("M-11 0 H11 M0 -11 V11");
+      return;
+    case "no":
+      line("M-10 0 A10 10 0 1 0 10 0 A10 10 0 1 0 -10 0 M-7 -7 L7 7", "#d82323");
+      return;
+    case "busy":
+    case "wait":
+      if (shape === "busy") {
+        drawPointer(ctx, "arrow", time);
+        ctx.translate(15, 2);
+        ctx.scale(0.65, 0.65);
+      }
+      ctx.rotate(time * Math.PI * 2);
+      line("M0 -9 A9 9 0 1 1 -9 0", "#0877d1");
+      return;
+    default:
+      outline("M0 0 V21 L5.6 15.6 L9.6 23.6 L13 21.8 L9 14 L16.4 13.6 Z");
+  }
 }
 
 function drawCameraOverlay(
@@ -828,7 +876,11 @@ export function createDefaultProject(params: {
       opacity: 1,
     },
     cursor: {
-      enabled: Boolean(params.cursorTrack && params.cursorTrack.samples.length > 0),
+      enabled: Boolean(
+        params.cursorTrack?.cursor_baked === false &&
+        params.cursorTrack.clean_cursor &&
+        params.cursorTrack.samples.length > 0,
+      ),
       scale: 1.15,
       clickRipple: true,
       rippleColor: "#ff6b4a",

@@ -96,6 +96,7 @@ export interface RecordingSettings {
   fps: number;
   bitrate: number;
   capture_cursor: boolean;
+  clean_cursor: boolean;
   selected_display: number;
   selected_window: string | null;
   capture_region: CaptureRegion | null;
@@ -134,7 +135,12 @@ export type CameraSnapPreset =
 
 export type InspectorTab = "canvas" | "zoom" | "cursor" | "audio" | "camera" | "blur";
 
+export type CursorShape =
+  | "arrow" | "text" | "hand" | "move" | "we" | "ns" | "nwse" | "nesw"
+  | "wait" | "busy" | "cross" | "no" | "hidden";
+
 export interface CursorSample {
+  s?: CursorShape;
   t: number;
   x: number;
   y: number;
@@ -148,6 +154,8 @@ export interface CursorClick {
 }
 
 export interface CursorTrackData {
+  cursor_baked?: boolean;
+  clean_cursor?: boolean;
   version: number;
   width: number;
   height: number;

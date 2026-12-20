@@ -335,6 +335,11 @@ impl ScreenCapturer {
 
         let cursor_setting = if !GraphicsCaptureApi::is_cursor_settings_supported().unwrap_or(false)
         {
+            if !capture_cursor {
+                return Err(RecorderError::invalid_settings(
+                    "Windows cannot hide the pointer on this system. Select System cursor.",
+                ));
+            }
             CursorCaptureSettings::Default
         } else if capture_cursor {
             CursorCaptureSettings::WithCursor

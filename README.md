@@ -6,7 +6,7 @@
   <h1>RecordFlow</h1>
 
   <p>
-    <strong>A 100% free, open-source, privacy-first Windows screen recorder &amp; post-recording auto-zoom studio.</strong><br />
+    <strong>RecordFlow is a free Windows screen recorder with auto-zoom, webcam overlays and local video editing. It’s open source and adds no watermark.</strong><br />
     Invisible to Windows capture (<code>WDA_EXCLUDEFROMCAPTURE</code>) · 60 Hz click tracking · Independent webcam layer · 4K 60fps local export — in a <strong>3.6 MB</strong> native Rust &amp; Tauri v2 app.
   </p>
 
@@ -20,6 +20,7 @@
   </p>
 
   <p>
+    <a href="https://github.com/Waqar-743/RecordFlow/actions/workflows/ci.yml"><img alt="Windows CI" src="https://github.com/Waqar-743/RecordFlow/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
     <a href="https://github.com/Waqar-743/RecordFlow/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Waqar-743/RecordFlow?style=flat-square&color=ff6b4a" /></a>
     <a href="https://github.com/Waqar-743/RecordFlow/releases"><img alt="GitHub Downloads" src="https://img.shields.io/github/downloads/Waqar-743/RecordFlow/total?style=flat-square&color=22c55e" /></a>
     <a href="https://github.com/Waqar-743/RecordFlow/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/Waqar-743/RecordFlow?style=flat-square&color=f59e0b" /></a>
@@ -68,6 +69,8 @@ Get the latest official release from [GitHub Releases](https://github.com/Waqar-
 ## Core Features
 
 ### 1. Capture Engine (`Screen`, `Area` & `Window`)
+- **System cursor** keeps the Windows pointer in the raw MP4. Choose **Clean cursor** for a pointer-free MP4 and an editable pointer with smoothing and tracked shapes in Edit Studio. Keep the matching `.cursor.json` beside the video. **Cursor off** hides the pointer and keeps click tracking for auto-zoom.
+- For older recordings, check the video first. If it has no pointer, add one from the Cursor tab.
 - **Screen Mode:** Live display preview with resolution/status badge (`Ready · 1920 × 1080`) and multi-monitor switching.
 - **Area Mode:** Automatically hides RecordFlow and opens a full-screen translucent region selector with live pixel dimensions, 8 resize handles, and `Esc` to cancel and restore.
 - **Window Mode:** Queries active Windows applications with a searchable **Choose a window** list, live `PrintWindow` window thumbnails, and isolated single-window capture.
@@ -144,7 +147,7 @@ Get the latest official release from [GitHub Releases](https://github.com/Waqar-
 | Layer | Technologies |
 | :--- | :--- |
 | **Desktop Core** | [Tauri v2](https://v2.tauri.app/) & [Rust](https://www.rust-lang.org/) (System Tray, Global Shortcuts, FS & Native Dialogs) |
-| **Frontend & Studio UI** | React 19, TypeScript, Vite 7, Tailwind CSS, HTML5 Canvas2D |
+| **Frontend & Studio UI** | React 19, TypeScript, Vite 7, Tailwind CSS 3.4, HTML5 Canvas2D. Studio styles and fonts are bundled for offline use. |
 | **Screen & Window Capture** | [Windows Graphics Capture API](https://learn.microsoft.com/en-us/windows/uwp/audio-video-camera/screen-capture) (`windows-capture`) + GDI `PrintWindow` thumbnails |
 | **Video & Audio Encoding** | Windows Media Foundation (hardware-first H.264/AAC) + [WebCodecs](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API) (`mp4-muxer` / `webm-muxer`) |
 | **Audio & Camera Pipelines** | `cpal` (Microphone + Windows WASAPI Loopback) & `nokhwa` (independent `.cam.mp4` thread) |
@@ -187,7 +190,7 @@ The full guide, including signing-key setup, testing and troubleshooting, is in 
 
 ## Contributing & Community
 
-Contributions, bug reports, and feature ideas are welcome!
+RecordFlow is available under the [MIT License](LICENSE). See the [contribution guide](CONTRIBUTING.md) for setup and checks.
 
 - **Website & Interactive Demo:** [https://waqar-743.github.io/RecordFlow/](https://waqar-743.github.io/RecordFlow/)
 - **Report a Bug / Request a Feature:** [GitHub Issues](https://github.com/Waqar-743/RecordFlow/issues)

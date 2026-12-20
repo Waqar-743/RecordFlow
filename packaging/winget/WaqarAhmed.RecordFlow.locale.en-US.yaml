@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: WaqarAhmed.RecordFlow
+PackageVersion: 1.4.0
+PackageLocale: en-US
+Publisher: RecordFlow
+PublisherUrl: https://waqarahmed.live/
+PublisherSupportUrl: https://github.com/Waqar-743/RecordFlow/issues
+Author: Waqar Ahmed
+PackageName: RecordFlow
+PackageUrl: https://waqar-743.github.io/RecordFlow/
+License: MIT
+LicenseUrl: https://github.com/Waqar-743/RecordFlow/blob/main/LICENSE
+ShortDescription: Free Windows screen recorder with auto-zoom, webcam overlays and local video editing.
+Tags:
+  - auto-zoom
+  - screen-recorder
+  - video-editor
+  - webcam
+ReleaseNotesUrl: https://github.com/Waqar-743/RecordFlow/releases/tag/v1.4.0
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0
