@@ -20,6 +20,7 @@
   </p>
 
   <p>
+    <a href="https://github.com/Waqar-743/RecordFlow/actions/workflows/ci.yml"><img alt="Windows CI" src="https://github.com/Waqar-743/RecordFlow/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
     <a href="https://github.com/Waqar-743/RecordFlow/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Waqar-743/RecordFlow?style=flat-square&color=ff6b4a" /></a>
     <a href="https://github.com/Waqar-743/RecordFlow/releases"><img alt="GitHub Downloads" src="https://img.shields.io/github/downloads/Waqar-743/RecordFlow/total?style=flat-square&color=22c55e" /></a>
     <a href="https://github.com/Waqar-743/RecordFlow/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/Waqar-743/RecordFlow?style=flat-square&color=f59e0b" /></a>
