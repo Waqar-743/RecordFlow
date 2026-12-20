@@ -15,7 +15,11 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::POINT;
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON};
-use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, GetSystemMetrics, SM_SWAPBUTTON};
+use windows::Win32::UI::WindowsAndMessaging::{
+    GetCursorInfo, GetCursorPos, GetSystemMetrics, LoadCursorW, CURSORINFO, CURSOR_SHOWING,
+    IDC_APPSTARTING, IDC_ARROW, IDC_CROSS, IDC_HAND, IDC_IBEAM, IDC_NO, IDC_SIZEALL,
+    IDC_SIZENESW, IDC_SIZENS, IDC_SIZENWSE, IDC_SIZEWE, IDC_WAIT, SM_SWAPBUTTON,
+};
 use windows_capture::monitor::Monitor;
 
 const SAMPLE_INTERVAL: Duration = Duration::from_micros(16_667);
@@ -24,6 +28,9 @@ const PAUSE_POLL: Duration = Duration::from_millis(25);
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CursorSample {
+    /// Short sidecar key. An absent or unfamiliar shape means the standard arrow.
+    #[serde(default, rename = "s", skip_serializing_if = "Option::is_none")]
+    pub shape: Option<CursorShape>,
     pub t: f64,
     pub x: f32,
     pub y: f32,
@@ -159,6 +166,25 @@ impl TrackArea {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CursorShape {
+    Text,
+    Hand,
+    Move,
+    We,
+    Ns,
+    Nwse,
+    Nesw,
+    Wait,
+    Busy,
+    Cross,
+    No,
+    Hidden,
+    #[serde(other)]
+    Arrow,
+}
+
 pub struct CursorTracker {
     local_stop: Arc<AtomicBool>,
     handle: Option<JoinHandle<CursorTrack>>,
@@ -251,6 +277,28 @@ fn run_sampler(
         clicks: Vec::new(),
     };
 
+    // Load shared system handles once on the sampler thread. Custom handles fall back to arrow.
+    use CursorShape::*;
+    let cursors = [
+        (IDC_ARROW, Arrow),
+        (IDC_IBEAM, Text),
+        (IDC_HAND, Hand),
+        (IDC_SIZEALL, Move),
+        (IDC_SIZEWE, We),
+        (IDC_SIZENS, Ns),
+        (IDC_SIZENWSE, Nwse),
+        (IDC_SIZENESW, Nesw),
+        (IDC_WAIT, Wait),
+        (IDC_APPSTARTING, Busy),
+        (IDC_CROSS, Cross),
+        (IDC_NO, No),
+    ]
+    .map(|(id, shape)| (unsafe { LoadCursorW(None, id) }.ok(), shape));
+    let mut info = CURSORINFO {
+        cbSize: std::mem::size_of::<CURSORINFO>() as u32,
+        ..Default::default()
+    };
+
     // GetAsyncKeyState reports physical buttons; honour the "swap mouse buttons" setting.
     let swapped = unsafe { GetSystemMetrics(SM_SWAPBUTTON) } != 0;
     let (left_vk, right_vk) = if swapped {
@@ -261,7 +309,7 @@ fn run_sampler(
 
     let mut paused_total = Duration::ZERO;
     let mut pause_started: Option<Instant> = None;
-    let mut last_point: Option<(i32, i32, i32, i32, u32, u32)> = None;
+    let mut last_point = None;
     let mut last_sample_t = f64::NEG_INFINITY;
     let mut last_rect: Option<(i32, i32, u32, u32)> = None;
     let mut prev_left = button_down(left_vk);
@@ -289,8 +337,22 @@ fn run_sampler(
             .saturating_sub(paused_total)
             .as_secs_f64();
 
-        let mut pt = POINT::default();
-        let have_pos = unsafe { GetCursorPos(&mut pt) }.is_ok();
+        let (pt, shape, have_pos) = if unsafe { GetCursorInfo(&mut info) }.is_ok() {
+            let shape = if info.flags != CURSOR_SHOWING {
+                Some(Hidden)
+            } else {
+                cursors
+                    .iter()
+                    .find(|(handle, _)| *handle == Some(info.hCursor))
+                    .map(|(_, shape)| *shape)
+                    .filter(|shape| *shape != Arrow)
+            };
+            (info.ptScreenPos, shape, true)
+        } else {
+            let mut pt = POINT::default();
+            let ok = unsafe { GetCursorPos(&mut pt) }.is_ok();
+            (pt, None, ok)
+        };
 
         if let Some(rect) = area.current_rect() {
             last_rect = Some(rect);
@@ -313,10 +375,10 @@ fn run_sampler(
                 clicked = true;
             }
 
-            let key = (pt.x, pt.y, rl, rt, rw, rh);
+            let key = (pt.x, pt.y, rl, rt, rw, rh, shape);
             let moved = last_point != Some(key);
             if moved || clicked || t - last_sample_t >= HEARTBEAT_SECONDS {
-                track.samples.push(CursorSample { t, x, y });
+                track.samples.push(CursorSample { t, x, y, shape });
                 last_point = Some(key);
                 last_sample_t = t;
             }
