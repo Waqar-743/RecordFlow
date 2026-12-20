@@ -69,6 +69,8 @@ Get the latest official release from [GitHub Releases](https://github.com/Waqar-
 ## Core Features
 
 ### 1. Capture Engine (`Screen`, `Area` & `Window`)
+- **System cursor** keeps the Windows pointer in the raw MP4. Choose **Clean cursor** for a pointer-free MP4 and an editable pointer with smoothing and tracked shapes in Edit Studio. Keep the matching `.cursor.json` beside the video. **Cursor off** hides the pointer and keeps click tracking for auto-zoom.
+- For older recordings, check the video first. If it has no pointer, add one from the Cursor tab.
 - **Screen Mode:** Live display preview with resolution/status badge (`Ready · 1920 × 1080`) and multi-monitor switching.
 - **Area Mode:** Automatically hides RecordFlow and opens a full-screen translucent region selector with live pixel dimensions, 8 resize handles, and `Esc` to cancel and restore.
 - **Window Mode:** Queries active Windows applications with a searchable **Choose a window** list, live `PrintWindow` window thumbnails, and isolated single-window capture.
