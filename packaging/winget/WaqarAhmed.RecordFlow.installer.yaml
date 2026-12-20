@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+
+PackageIdentifier: WaqarAhmed.RecordFlow
+PackageVersion: 1.4.0
+InstallerType: nullsoft
+Scope: user
+MinimumOSVersion: 10.0.18362.0
+UpgradeBehavior: install
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/Waqar-743/RecordFlow/releases/download/v1.4.0/RecordFlow_1.4.0_x64-setup.exe
+    InstallerSha256: 2D0C38C2B463091F7881428C1D55A2F33A6EEA2FC85CF78683FD23F6B7ADE678
+ManifestType: installer
+ManifestVersion: 1.6.0
