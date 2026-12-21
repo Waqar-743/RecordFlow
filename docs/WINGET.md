@@ -1,16 +1,16 @@
 # Publishing RecordFlow to WinGet
 
-The [manifest set](../packaging/winget/) targets the published 1.4.0 x64 NSIS
+The [manifest set](../packaging/winget/) targets the published 1.4.1 x64 NSIS
 installer. RecordFlow uses [Tauri's default current-user NSIS mode](https://v2.tauri.app/reference/config/#nsisconfig).
 The updater install mode controls prompts, not installation scope.
 
 ## First submission
 
-1. Merge the license first. Confirm that the MIT grant covers 1.4.0, the
-   license URL resolves, and the publisher and package name match Installed
+1. Confirm that the MIT grant covers 1.4.1 and the license URL resolves.
+   Check that the publisher and package name match the entry in Installed
    apps. Search for an existing entry with `winget search RecordFlow`.
 2. Download the exact versioned EXE in the installer manifest. Compare
-   `Get-FileHash .\RecordFlow_1.4.0_x64-setup.exe -Algorithm SHA256` with
+   `Get-FileHash .\RecordFlow_1.4.1_x64-setup.exe -Algorithm SHA256` with
    InstallerSha256. Stop and investigate any mismatch.
 3. Run `winget validate --manifest packaging/winget` from the project root.
    In a disposable Windows VM with local manifests enabled, run
@@ -18,9 +18,9 @@ The updater install mode controls prompts, not installation scope.
    per-user scope and uninstall. Follow [Microsoft's submission guide](https://learn.microsoft.com/windows/package-manager/package/repository).
 4. Fork [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs).
    On a new branch from its current default branch, copy only the three YAML
-   files into `manifests/w/WaqarAhmed/RecordFlow/1.4.0/`. Check that the
+   files into `manifests/w/WaqarAhmed/RecordFlow/1.4.1/`. Check that the
    schema version still meets the repository's minimum. Validate that folder,
-   commit and open a pull request titled `New package: WaqarAhmed.RecordFlow version 1.4.0`.
+   commit and open a pull request titled `New package: WaqarAhmed.RecordFlow version 1.4.1`.
 5. Complete any contributor agreement, address validation or review comments,
    then check `winget show --id WaqarAhmed.RecordFlow --exact` after indexing.
 
