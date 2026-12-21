@@ -7,7 +7,7 @@
 
   <p>
     <strong>RecordFlow is a free Windows screen recorder with auto-zoom, webcam overlays and local video editing. It’s open source and adds no watermark.</strong><br />
-    Invisible to Windows capture (<code>WDA_EXCLUDEFROMCAPTURE</code>) · 60 Hz click tracking · Independent webcam layer · 4K 60fps local export — in a <strong>3.6 MB</strong> native Rust &amp; Tauri v2 app.
+    Invisible to Windows capture (<code>WDA_EXCLUDEFROMCAPTURE</code>) · 60 Hz click tracking · Independent webcam layer · 4K 60fps local export — in a <strong>3.7 MB</strong> native Rust &amp; Tauri v2 app.
   </p>
 
   <p>
@@ -15,7 +15,7 @@
       <img alt="Official Website" src="https://img.shields.io/badge/Website-Live%20Interactive%20Demo-ff6b4a?style=for-the-badge&logo=googlechrome&logoColor=white" />
     </a>
     <a href="https://github.com/Waqar-743/RecordFlow/releases/latest">
-      <img alt="Download RecordFlow v1.4.0" src="https://img.shields.io/badge/Download-v1.4.0%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white" />
+      <img alt="Download RecordFlow v1.4.1" src="https://img.shields.io/badge/Download-v1.4.1%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white" />
     </a>
   </p>
 
@@ -25,7 +25,7 @@
     <a href="https://github.com/Waqar-743/RecordFlow/releases"><img alt="GitHub Downloads" src="https://img.shields.io/github/downloads/Waqar-743/RecordFlow/total?style=flat-square&color=22c55e" /></a>
     <a href="https://github.com/Waqar-743/RecordFlow/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/Waqar-743/RecordFlow?style=flat-square&color=f59e0b" /></a>
     <img alt="Platform Windows 10/11 x64" src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0ea5e9?style=flat-square" />
-    <img alt="Installer Size 3.62 MB" src="https://img.shields.io/badge/Installer-3.62%20MB%20Native-8b5cf6?style=flat-square" />
+    <img alt="Installer Size 3.71 MB" src="https://img.shields.io/badge/Installer-3.71%20MB%20Native-8b5cf6?style=flat-square" />
   </p>
 
   <p>
@@ -57,10 +57,10 @@ Get the latest official release from [GitHub Releases](https://github.com/Waqar-
 
 | Installer | File Name | Size | Best For |
 | :--- | :--- | :---: | :--- |
-| **EXE Setup (Recommended)** | [`RecordFlow_1.4.0_x64-setup.exe`](https://github.com/Waqar-743/RecordFlow/releases/latest) | `3.62 MB` | Standard Windows 10/11 desktop installation · **receives in-app updates** |
-| **MSI Package** | [`RecordFlow_1.4.0_x64_en-US.msi`](https://github.com/Waqar-743/RecordFlow/releases/latest) | `4.38 MB` | Silent installs, IT rollouts & Group Policy |
+| **EXE Setup (Recommended)** | [`RecordFlow_1.4.1_x64-setup.exe`](https://github.com/Waqar-743/RecordFlow/releases/download/v1.4.1/RecordFlow_1.4.1_x64-setup.exe) | `3.71 MB` | Standard Windows 10/11 desktop installation · **receives in-app updates** |
+| **MSI Package** | [`RecordFlow_1.4.1_x64_en-US.msi`](https://github.com/Waqar-743/RecordFlow/releases/download/v1.4.1/RecordFlow_1.4.1_x64_en-US.msi) | `4.46 MB` | Silent installs, IT rollouts & Group Policy |
 
-> **What's new in v1.4.0:** In-app updates. From this version on, RecordFlow tells you when a new release is out and updates itself in one click. No more uninstalling and downloading again. See the [v1.4.0 release notes](docs/releases/1.4.0.md).
+> **What's new in v1.4.1** — Choose Clean cursor to add an editable pointer in Edit Studio, or keep the Windows cursor without seeing a second arrow. Studio fonts and styles now work offline. See the [v1.4.1 release notes](docs/releases/1.4.1.md).
 
 > **100% Offline & Private:** Rendered entirely on your computer. Zero bytes uploaded, zero watermarks, zero time limits.
 
@@ -100,16 +100,16 @@ Get the latest official release from [GitHub Releases](https://github.com/Waqar-
 - **Never in your way:** Nothing installs during a recording or without your click. **Later** hides a version for 24 hours, and automatic checks can be turned off in **About**. The app offers to save your open Edit Studio project before restarting.
 - **About panel:** Version, update status, **Check for updates**, release notes, source code and issue reporting in one place (top bar **ⓘ** or tray → **Check for Updates**).
 
-> Upgrading from v1.3.7 or earlier? Install v1.4.0 once from [Releases](https://github.com/Waqar-743/RecordFlow/releases/latest). Your settings and recordings are kept. Later versions arrive inside the app.
+> Upgrading from v1.3.7 or earlier? Install the latest version once from [Releases](https://github.com/Waqar-743/RecordFlow/releases/latest). Your settings and recordings are kept. Later versions arrive inside the app.
 
 ---
 
 ## Why RecordFlow?
 
-| Capability | RecordFlow v1.4.0 | Cloud Recorders (Loom, etc.) | Heavy Suites (OBS / Camtasia) |
+| Capability | RecordFlow v1.4.1 | Cloud Recorders (Loom, etc.) | Heavy Suites (OBS / Camtasia) |
 | :--- | :---: | :---: | :---: |
 | **Price** | **Free & Open Source** | Monthly subscription | Free (OBS) / Paid (Camtasia) |
-| **Installer Size** | **3.62 MB** | 120–250 MB | 150–600 MB+ |
+| **Installer Size** | **3.71 MB** | 120–250 MB | 150–600 MB+ |
 | **Invisible UI & Teleprompter** | **Built-in (`WDA_EXCLUDEFROMCAPTURE`)** | Often captured | Manual setup |
 | **60 Hz Click Auto-Zoom** | **One-click built-in** | No | Manual keyframes |
 | **Post-Recording Editable Webcam** | **Yes (`.cam.mp4`)** | Baked in | Complex multi-track |
